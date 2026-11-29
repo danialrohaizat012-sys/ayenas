@@ -28,7 +28,7 @@ async function googleToken() {
   const sa = serviceAccount();
   const now = Math.floor(Date.now() / 1000);
   const head = b64u(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
-  const claim = b64u(JSON.stringify({ iss: sa.client_email, scope: 'https://www.googleapis.com/auth/datastore', aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 }));
+  const claim = b64u(JSON.stringify({ iss: sa.client_email, scope: 'https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/firebase.messaging', aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 }));
   const sig = crypto.createSign('RSA-SHA256').update(`${head}.${claim}`).sign(sa.private_key);
   const r = await fetch('https://oauth2.googleapis.com/token', {
     method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -56,26 +56,29 @@ function encode(v) {
   if (v instanceof Date) return { timestampValue: v.toISOString() };
   if (typeof v === 'boolean') return { booleanValue: v };
   if (typeof v === 'number') return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
+  if (Array.isArray(v)) return { arrayValue: { values: v.map(encode) } };
   return { stringValue: String(v) };
 }
-const validId = id => typeof id === 'string' && /^[A-Za-z0-9_-]{6,64}$/.test(id);
-async function getOrder(id) {
+const validId = id => typeof id === 'string' && /^[A-Za-z0-9_-]{6,128}$/.test(id);
+async function getDoc(coll, id) {
   if (!validId(id)) return null;
-  const r = await fetch(`${FS_BASE}/orders/${id}`, { headers: { Authorization: `Bearer ${await googleToken()}` } });
+  const r = await fetch(`${FS_BASE}/${coll}/${id}`, { headers: { Authorization: `Bearer ${await googleToken()}` } });
   if (r.status === 404) return null;
   const d = await r.json();
   if (!r.ok) throw new Error('Firestore baca gagal: ' + (d.error?.message || r.status));
   return Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, decode(v)]));
 }
-async function patchOrder(id, data) {
+async function patchDoc(coll, id, data) {
   const keys = Object.keys(data);
   const qs = keys.map(k => `updateMask.fieldPaths=${encodeURIComponent(k)}`).join('&') + '&currentDocument.exists=true';
-  const r = await fetch(`${FS_BASE}/orders/${id}?${qs}`, {
+  const r = await fetch(`${FS_BASE}/${coll}/${id}?${qs}`, {
     method: 'PATCH', headers: { Authorization: `Bearer ${await googleToken()}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ fields: Object.fromEntries(keys.map(k => [k, encode(data[k])])) })
   });
   if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error('Firestore tulis gagal: ' + (d.error?.message || r.status)); }
 }
+const getOrder = id => getDoc('orders', id);
+const patchOrder = (id, data) => patchDoc('orders', id, data);
 
 /* ---------------- Billplz ---------------- */
 const billplzAuth = () => 'Basic ' + Buffer.from(`${process.env.BILLPLZ_API_KEY}:`).toString('base64');
@@ -157,4 +160,4 @@ async function readForm(req) {
   return Object.fromEntries(new URLSearchParams(raw));
 }
 
-module.exports = { config, getOrder, patchOrder, getBill, createBill, settleBill, verifySignature, signatureSource, origin, readForm, validId };
+module.exports = { config, PROJECT, googleToken, getDoc, patchDoc, getOrder, patchOrder, getBill, createBill, settleBill, verifySignature, signatureSource, origin, readForm, validId };

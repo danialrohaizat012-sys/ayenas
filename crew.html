@@ -7,7 +7,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>Ayenas Crew Console</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&icon_names=alarm,bakery_dining,bar_chart,bedtime,block,call,check,check_circle,close,coffee,dinner_dining,edit_note,egg,emoji_food_beverage,fastfood,group,history,home,light_mode,local_cafe,local_drink,location_on,logout,lunch_dining,my_location,notifications,notifications_off,nutrition,outdoor_grill,payments,person,point_of_sale,ramen_dining,receipt_long,restaurant,restaurant_menu,rice_bowl,save,schedule,set_meal,settings,shopping_bag,takeout_dining,tapas,two_wheeler,verified,water_drop&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&icon_names=add,alarm,bakery_dining,bar_chart,bedtime,block,call,check,check_circle,close,coffee,delete,dinner_dining,edit,edit_note,egg,emoji_food_beverage,fastfood,group,history,home,light_mode,local_cafe,local_drink,location_on,logout,lunch_dining,my_location,notifications,notifications_off,nutrition,outdoor_grill,payments,person,point_of_sale,ramen_dining,receipt_long,restaurant,restaurant_menu,rice_bowl,save,schedule,sell,set_meal,settings,shopping_bag,takeout_dining,tapas,two_wheeler,verified,water_drop&display=block" rel="stylesheet">
 <style>
 :root{--red:#D10A12;--black:#111;--cream:#FFF8F1;--yellow:#FFC928;--line:#E9E2DA;--muted:#746E68}
 *{box-sizing:border-box}body{margin:0;font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f2eee9;color:#111}
@@ -138,6 +138,16 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}
 #profileLine{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .headerActions button{display:inline-flex;align-items:center;white-space:nowrap}
 .wakeBtn.on{background:#fff;color:#111}
+.promoGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.promoCard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.promoCard.dim{opacity:.7}
+.promoCode{font-size:20px;font-weight:1000;letter-spacing:.5px;display:flex;align-items:center;gap:8px;justify-content:space-between}
+.promoCard small{color:var(--muted);line-height:1.45}
+.promoBtns{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.promoBtns button{flex:1;padding:9px 8px;font-size:11px;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.pst{display:inline-block;border-radius:999px;padding:4px 8px;font-size:10px;font-weight:900;letter-spacing:.3px}
+.pst.on{background:#e7f6eb;color:#14702f}.pst.off{background:#f1ece7;color:#5d554f}.pst.end{background:#fff0f0;color:#b32121}
+.chk{display:flex!important;gap:8px;align-items:center;font-size:13px!important;font-weight:600!important;margin-top:8px}.chk input{width:auto;margin:0}
+@media(max-width:900px){.promoGrid{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.promoGrid{grid-template-columns:1fr}}
 .lf{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}.lf span{font-size:10.5px;font-weight:800;color:var(--muted);letter-spacing:.3px}
 .opsField{align-items:flex-end}
 @media(max-width:560px){
@@ -173,6 +183,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}
   <nav class="nav">
     <button class="active" data-panel="orders"><span class="ms">receipt_long</span>Live Orders</button>
     <button data-panel="menu"><span class="ms">restaurant_menu</span>Menu</button>
+    <button data-panel="promo" id="navPromo" style="display:none"><span class="ms">sell</span>Promo</button>
     <button data-panel="report"><span class="ms">bar_chart</span>Laporan</button>
     <button data-panel="customers"><span class="ms">group</span>Customers</button>
     <button data-panel="operations"><span class="ms">settings</span>Operations</button>
@@ -232,6 +243,12 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}
     </section>
 
     
+<section class="panel" id="promoPanel">
+ <div class="toolbar"><h2>Kod Promo</h2><button onclick="window.editPromo()"><span class="ms">add</span>Promo baru</button></div>
+ <div class="notice">Customer masukkan kod di halaman checkout. Kod promo hanya untuk customer yang log masuk dengan Google. Server menyemak semua syarat — kod yang tamat, habis, tidak aktif atau bawah belanja minimum akan ditolak secara automatik.</div>
+ <div class="promoGrid" id="promoList"></div>
+</section>
+
 <section class="panel" id="operationsPanel">
  <div class="toolbar"><h2>Outlet Operations</h2>
   <select id="opsBranchSelect" class="branchSelect" style="display:none;width:auto" onchange="window.changeOwnerBranch(this.value)" aria-label="Cawangan untuk diurus">
@@ -295,6 +312,22 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}
   </div>
 </div>
 
+<div class="modal" id="promoModal" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
+  <div class="modalCard">
+    <div class="modalHead"><h2 id="pmTitle">Promo baru</h2><button id="pmClose" aria-label="Tutup">×</button></div>
+    <div class="field"><label for="pmCode">KOD (huruf &amp; nombor, 3–20 aksara)</label><input id="pmCode" maxlength="20" autocomplete="off" style="text-transform:uppercase" placeholder="cth AYENAS10"></div>
+    <div class="field"><label for="pmDesc">KETERANGAN (dipaparkan kepada customer)</label><input id="pmDesc" maxlength="80" placeholder="cth Promo pembukaan www.ayenas.my"></div>
+    <div class="field"><label for="pmType">JENIS DISKAUN</label><select id="pmType"><option value="percent">Peratus (%)</option><option value="fixed">Jumlah tetap (RM)</option></select></div>
+    <div class="opsField"><label class="lf"><span id="pmValL">NILAI (%)</span><input id="pmVal" type="number" step="0.5" min="0" inputmode="decimal"></label><label class="lf" id="pmMaxW"><span>DISKAUN MAKS (RM)</span><input id="pmMax" type="number" step="0.5" min="0" placeholder="Tiada had" inputmode="decimal"></label></div>
+    <div class="opsField"><label class="lf"><span>BELANJA MINIMUM (RM)</span><input id="pmMin" type="number" step="1" min="0" placeholder="Tiada" inputmode="decimal"></label><label class="lf"><span>HAD GUNA (SEMUA CUSTOMER)</span><input id="pmUses" type="number" step="1" min="0" placeholder="Tiada had" inputmode="numeric"></label></div>
+    <div class="opsField"><label class="lf"><span>TARIKH MULA</span><input id="pmStart" type="date"></label><label class="lf"><span>TARIKH TAMAT</span><input id="pmEnd" type="date"></label></div>
+    <div class="field"><label>OUTLET</label><label class="chk"><input type="checkbox" id="pmTM" checked>Tanah Merah</label><label class="chk"><input type="checkbox" id="pmLS" checked>Lembah Sireh</label></div>
+    <label class="chk"><input type="checkbox" id="pmOnce">Sekali sahaja untuk setiap customer</label>
+    <label class="chk"><input type="checkbox" id="pmActive" checked>Aktif</label>
+    <button class="primary" id="pmSave">SIMPAN PROMO</button>
+  </div>
+</div>
+
 <div class="modal" id="productModal">
   <div class="modalCard">
     <div class="modalHead"><h2 id="modalTitle">Edit Produk</h2><button id="closeModal">×</button></div>
@@ -339,6 +372,7 @@ let profile=null, products=[], orders=[], customers=[], editingId=null, unsubOrd
 let knownOrderIds=new Set(), ordersInitialized=false, soundEnabled=true, audioCtx=null;
 let outletSetting={status:'open',defaultEta:0}, unsubOutletSetting=null;
 let orderTypeFilter='all', ownerBranch='all', opsBranch=null;
+let promos=[], unsubPromos=null, editingPromo=null;
 
 const $=id=>document.getElementById(id);
 const money=n=>'RM'+Number(n||0).toFixed(2);
@@ -472,7 +506,7 @@ authMod.onAuthStateChanged(auth,async user=>{
   const isOwnerAll=profile?.role==='owner'||profile?.outletId==='all'||!profile?.outletId;
  ['ownerBranchSelect','opsBranchSelect'].forEach(i=>{const el=document.getElementById(i);if(el&&isOwnerAll)el.style.display='block'});
  if(isOwnerAll&&ownerBranch==='all')opsBranch='tanah-merah';
- listenProducts(); listenOrders(); listenCustomers(); listenOutletOperations();
+ listenProducts(); listenOrders(); listenCustomers(); listenOutletOperations(); listenPromos();
 });
 
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{
@@ -714,6 +748,7 @@ function orderCard(o){
     ${(o.orderType||o.mode)==='delivery'?`<div class="orderNote" style="margin-top:8px"><span class="ms">home</span>${o.deliveryDistanceKm?`<b>±${esc(o.deliveryDistanceKm)} km</b> • `:''}${esc(o.deliveryAddress||'-')}${o.deliveryNote?`<br><span class="ms">edit_note</span>${esc(o.deliveryNote)}`:''}${o.deliveryLocation?.lat?`<br><a href="https://maps.google.com/?q=${Number(o.deliveryLocation.lat)},${Number(o.deliveryLocation.lng)}" target="_blank" rel="noopener"><span class="ms">location_on</span>Buka Google Maps</a>`:''}</div>`:''}
     ${o.orderNote?`<div class="orderNote" style="margin-top:8px"><span class="ms">edit_note</span>${esc(o.orderNote)}</div>`:''}
     ${o.pickupTime?`<div class="orderNote" style="margin-top:8px;background:#fff7db"><span class="ms">alarm</span>AMBIL PUKUL ${esc(o.pickupTime)}</div>`:''}
+    ${o.promoCode?`<div class="orderNote" style="margin-top:8px;background:#e9f7ef;color:#14532d"><span class="ms">sell</span>PROMO <b>${esc(o.promoCode)}</b> • diskaun ${money(o.discount)} (sudah ditolak dari jumlah)</div>`:''}
     <div style="margin-top:6px;font-size:12px;font-weight:800">${o.paymentMethod==='online'?(o.paymentStatus==='paid'?'<span class="ms">verified</span>DIBAYAR ONLINE — jangan kutip':'<span class="ms">schedule</span>Online — belum dibayar'):o.paymentMethod==='cod'?'<span class="ms">payments</span>COD — kutip '+money(o.total):o.paymentMethod==='counter'?'<span class="ms">point_of_sale</span>Bayar di kaunter':''}${o.phone?` • <a href="tel:${esc(o.phone)}"><span class="ms">call</span>Call</a>`:''}</div>
     ${['new','preparing'].includes(o.status||'new')?`<div class="etaBtns">
       <button onclick="window.setOrderEta('${o.firestoreId}',15)">15m</button>
@@ -755,14 +790,116 @@ window.cancelOrder=(id,no)=>{
     let r=m.querySelector('input[name=cr]:checked')?.value||'';
     if(r==='__other'){r=$('cmOther').value.trim();if(!r)return alert('Sila tulis sebab pembatalan.')}
     $('cmOk').disabled=true;
-    try{await fsMod.updateDoc(fsMod.doc(db,'orders',id),{status:'cancelled',orderStatus:'cancelled',cancelReason:r,cancelledAt:fsMod.serverTimestamp(),cancelledBy:profile.uid,updatedAt:fsMod.serverTimestamp()});m.classList.remove('show')}
+    try{await fsMod.updateDoc(fsMod.doc(db,'orders',id),{status:'cancelled',orderStatus:'cancelled',cancelReason:r,cancelledAt:fsMod.serverTimestamp(),cancelledBy:profile.uid,updatedAt:fsMod.serverTimestamp()});m.classList.remove('show');pushNotify(id)}
     catch(e){alert('Gagal batalkan: '+(e?.message||e))}
     finally{$('cmOk').disabled=false}
   };
 };
 window.updateStatus=async(id,status)=>{
-  try{await fsMod.updateDoc(fsMod.doc(db,'orders',id),{status,orderStatus:status,updatedAt:fsMod.serverTimestamp()})}
+  try{await fsMod.updateDoc(fsMod.doc(db,'orders',id),{status,orderStatus:status,updatedAt:fsMod.serverTimestamp()});pushNotify(id)}
   catch(e){alert('Gagal kemas kini status: '+(e?.message||e))}
+};
+
+/* ---------- Notifikasi customer (server hantar push ikut status semasa) ---------- */
+async function pushNotify(id){
+  try{const t=await auth.currentUser?.getIdToken();if(!t)return;
+    fetch('/api/push/notify',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify({orderId:id})}).catch(()=>{});
+  }catch(e){console.warn('notify',e)}
+}
+
+/* ---------- Kod promo ---------- */
+const isManagerRole=()=>['owner','admin','manager'].includes(profile?.role);
+const tsMs=x=>x?.toMillis?x.toMillis():x?.seconds?x.seconds*1000:0;
+const nOr0=v=>{const n=Number(v);return Number.isFinite(n)&&n>0?n:0};
+const dateStr=ms=>{if(!ms)return'';const d=new Date(ms);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const dateShow=ms=>ms?new Date(ms).toLocaleDateString('ms-MY',{day:'numeric',month:'short',year:'numeric'}):'';
+function listenPromos(){
+  if(!isManagerRole())return;
+  $('navPromo').style.display='';
+  if(unsubPromos)unsubPromos();
+  unsubPromos=fsMod.onSnapshot(fsMod.collection(db,'promos'),snap=>{
+    promos=(snap.docs||[]).map(d=>({...d.data(),code:d.id})).sort((a,b)=>tsMs(b.createdAt)-tsMs(a.createdAt));
+    renderPromos();
+  },e=>{console.warn('promos',e);$('promoList').innerHTML='<div class="notice">Tidak dapat baca senarai promo. Pastikan Firestore rules terbaru sudah di-publish.</div>'});
+}
+function promoStatus(p){
+  const now=Date.now();
+  if(p.active!==true)return['off','TIDAK AKTIF'];
+  if(p.endAt&&now>tsMs(p.endAt))return['end','TAMAT'];
+  if(nOr0(p.maxUses)&&nOr0(p.used)>=nOr0(p.maxUses))return['end','HABIS'];
+  if(p.startAt&&now<tsMs(p.startAt))return['off','BELUM MULA'];
+  return['on','AKTIF'];
+}
+function promoRule(p){
+  const v=p.type==='fixed'?`Diskaun ${money(p.value)}`:`Diskaun ${Number(p.value)}%${nOr0(p.maxDiscount)?` (maks ${money(p.maxDiscount)})`:''}`;
+  const parts=[v];
+  if(nOr0(p.minSpend))parts.push(`min. belanja ${money(p.minSpend)}`);
+  if(p.oncePerCustomer)parts.push('sekali seorang');
+  parts.push(Array.isArray(p.outlets)&&p.outlets.length?p.outlets.map(outletName).join(', '):'semua outlet');
+  return parts.join(' • ');
+}
+function renderPromos(){
+  const el=$('promoList');if(!el)return;
+  if(!promos.length){el.innerHTML='<div class="notice" style="grid-column:1/-1">Belum ada kod promo. Tekan <b>Promo baru</b> untuk cipta yang pertama.</div>';return}
+  el.innerHTML=promos.map(p=>{const[k,t]=promoStatus(p);const s=tsMs(p.startAt),e=tsMs(p.endAt);
+    return `<div class="promoCard ${k==='on'?'':'dim'}">
+      <div class="promoCode"><span>${esc(p.code)}</span><span class="pst ${k}">${t}</span></div>
+      ${p.desc?`<div style="font-size:13px">${esc(p.desc)}</div>`:''}
+      <small>${esc(promoRule(p))}</small>
+      <small>Digunakan: <b style="color:#111">${nOr0(p.used)}${nOr0(p.maxUses)?` / ${nOr0(p.maxUses)}`:''}</b>${s||e?` • ${s?dateShow(s):'sekarang'} – ${e?dateShow(e):'tiada tarikh tamat'}`:''}</small>
+      <div class="promoBtns">
+        <button class="soldToggle" onclick="window.editPromo('${esc(p.code)}')"><span class="ms">edit</span>Edit</button>
+        <button class="soldToggle" onclick="window.togglePromo('${esc(p.code)}')"><span class="ms">${p.active?'block':'check_circle'}</span>${p.active?'Nyahaktif':'Aktifkan'}</button>
+        <button class="soldToggle" style="color:#b32121" onclick="window.deletePromo('${esc(p.code)}')"><span class="ms">delete</span>Padam</button>
+      </div></div>`}).join('');
+}
+function syncPromoType(){const pct=$('pmType').value==='percent';$('pmValL').textContent=pct?'NILAI (%)':'NILAI (RM)';$('pmMaxW').style.visibility=pct?'visible':'hidden'}
+window.editPromo=code=>{
+  const p=code?promos.find(x=>x.code===code):null;editingPromo=p?p.code:null;
+  $('pmTitle').textContent=p?`Edit promo ${p.code}`:'Promo baru';
+  $('pmCode').value=p?.code||'';$('pmCode').disabled=!!p;
+  $('pmDesc').value=p?.desc||'';$('pmType').value=p?.type==='fixed'?'fixed':'percent';
+  $('pmVal').value=p?.value??'';$('pmMax').value=nOr0(p?.maxDiscount)||'';$('pmMin').value=nOr0(p?.minSpend)||'';$('pmUses').value=nOr0(p?.maxUses)||'';
+  $('pmStart').value=dateStr(tsMs(p?.startAt));$('pmEnd').value=dateStr(tsMs(p?.endAt));
+  const o=Array.isArray(p?.outlets)?p.outlets:[];$('pmTM').checked=!o.length||o.includes('tanah-merah');$('pmLS').checked=!o.length||o.includes('lembah-sireh');
+  $('pmOnce').checked=!!p?.oncePerCustomer;$('pmActive').checked=p?p.active===true:true;
+  syncPromoType();$('promoModal').classList.add('show');setTimeout(()=>(p?$('pmDesc'):$('pmCode')).focus(),50);
+};
+$('pmType').onchange=syncPromoType;
+$('pmClose').onclick=()=>$('promoModal').classList.remove('show');
+$('promoModal').onclick=e=>{if(e.target.id==='promoModal')$('promoModal').classList.remove('show')};
+$('pmSave').onclick=async()=>{
+  const code=$('pmCode').value.trim().toUpperCase().replace(/\s+/g,'');
+  if(!/^[A-Z0-9]{3,20}$/.test(code))return alert('Kod mesti 3–20 aksara, huruf dan nombor sahaja (tanpa ruang atau simbol).');
+  const type=$('pmType').value,value=Number($('pmVal').value);
+  if(!(value>0))return alert('Masukkan nilai diskaun.');
+  if(type==='percent'&&value>100)return alert('Peratus diskaun tidak boleh melebihi 100%.');
+  const outlets=[$('pmTM').checked&&'tanah-merah',$('pmLS').checked&&'lembah-sireh'].filter(Boolean);
+  if(!outlets.length)return alert('Pilih sekurang-kurangnya satu outlet.');
+  const start=$('pmStart').value?new Date($('pmStart').value+'T00:00:00'):null,end=$('pmEnd').value?new Date($('pmEnd').value+'T23:59:59'):null;
+  if(start&&end&&end<start)return alert('Tarikh tamat mesti selepas tarikh mula.');
+  const data={desc:$('pmDesc').value.trim(),type,value,maxDiscount:type==='percent'?nOr0($('pmMax').value):0,minSpend:nOr0($('pmMin').value),
+    maxUses:Math.floor(nOr0($('pmUses').value)),outlets:outlets.length===2?[]:outlets,startAt:start,endAt:end,
+    oncePerCustomer:$('pmOnce').checked,active:$('pmActive').checked,updatedAt:fsMod.serverTimestamp()};
+  $('pmSave').disabled=true;
+  try{
+    const ref=fsMod.doc(db,'promos',code);
+    if(editingPromo)await fsMod.updateDoc(ref,data);
+    else{
+      if((await fsMod.getDoc(ref)).exists())return alert(`Kod ${code} sudah wujud. Guna kod lain atau edit promo sedia ada.`);
+      await fsMod.setDoc(ref,{...data,used:0,createdAt:fsMod.serverTimestamp(),createdBy:profile.uid});
+    }
+    $('promoModal').classList.remove('show');
+  }catch(e){alert('Gagal simpan promo: '+(e?.message||e))}
+  finally{$('pmSave').disabled=false}
+};
+window.togglePromo=async code=>{
+  const p=promos.find(x=>x.code===code);if(!p)return;
+  try{await fsMod.updateDoc(fsMod.doc(db,'promos',code),{active:!p.active,updatedAt:fsMod.serverTimestamp()})}catch(e){alert('Gagal: '+(e?.message||e))}
+};
+window.deletePromo=async code=>{
+  if(!confirm(`Padam kod promo ${code}? Pesanan lama yang guna kod ini tidak terjejas.`))return;
+  try{await fsMod.deleteDoc(fsMod.doc(db,'promos',code))}catch(e){alert('Gagal padam: '+(e?.message||e))}
 };
 
 function renderProducts(){

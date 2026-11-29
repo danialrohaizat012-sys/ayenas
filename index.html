@@ -28,7 +28,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..700,0..1,0&icon_names=add,add_circle,add_shopping_cart,arrow_back_ios_new,arrow_forward,bakery_dining,block,call,cancel,chat,check,check_circle,chevron_right,close,cloud_off,coffee,delete,dinner_dining,directions,egg,emoji_food_beverage,error,expand_more,fastfood,home,hourglass_top,icecream,info,install_mobile,inventory_2,local_cafe,local_drink,local_fire_department,location_on,lunch_dining,my_location,nutrition,outdoor_grill,payments,person,point_of_sale,qr_code_2,radio_button_unchecked,ramen_dining,receipt_long,remove,replay,restaurant,restaurant_menu,rice_bowl,schedule,search,search_off,set_meal,shopping_bag,skillet,storefront,takeout_dining,tapas,task_alt,two_wheeler,water_drop,where_to_vote&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..700,0..1,0&icon_names=add,add_circle,add_shopping_cart,arrow_back_ios_new,arrow_forward,bakery_dining,block,call,cancel,chat,check,check_circle,chevron_right,close,cloud_off,coffee,delete,dinner_dining,directions,egg,emoji_food_beverage,error,expand_more,fastfood,home,hourglass_top,icecream,info,install_mobile,inventory_2,local_cafe,local_drink,local_fire_department,location_on,lunch_dining,my_location,notifications,notifications_active,nutrition,outdoor_grill,payments,person,point_of_sale,qr_code_2,radio_button_unchecked,ramen_dining,receipt_long,remove,replay,restaurant,restaurant_menu,rice_bowl,schedule,search,search_off,sell,set_meal,shopping_bag,skillet,storefront,takeout_dining,tapas,task_alt,two_wheeler,water_drop,where_to_vote&display=block" rel="stylesheet">
 <style>
 /* =========================================================
    AYENAS v14 — Bold red brand UI
@@ -296,6 +296,18 @@ textarea.ta:focus,input.in:focus{border-color:var(--red)}
 .field.err .er{display:block}
 .pinrow{display:flex;align-items:center;gap:10px;width:100%;border:1px dashed var(--line2);background:#fff;border-radius:12px;padding:11px 12px;text-align:left;font-size:13px}
 .pinrow.ok{border-style:solid;border-color:var(--green);background:var(--green-l)}
+.promo-row{display:flex;gap:8px}.promo-row .in{text-transform:uppercase;letter-spacing:.5px}
+.promo-row .in::placeholder{text-transform:none;letter-spacing:0}
+.promo-btn{flex:0 0 auto;height:48px;padding:0 18px;border:0;border-radius:12px;background:var(--ink);color:#fff;font-weight:700;font-size:13px}
+.promo-btn:disabled{opacity:.5}
+.promo-on{display:flex;align-items:center;gap:10px;border:1.5px dashed #1f8a4c;background:#EFFAF3;border-radius:14px;padding:10px 12px;color:#14532d}
+.promo-on b{letter-spacing:.5px}.promo-on .link{color:#14532d}
+.promo-er{color:#8B0009;font-size:12px;margin-top:6px;line-height:16px}
+.disc{color:#1f8a4c;font-weight:600}
+.pushbox{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px;color:var(--ink);text-align:left;width:100%;font:inherit}
+.pushbox .ms{color:var(--red)}.pushbox small{display:block;color:var(--muted);font-size:12px;line-height:16px;margin-top:2px}
+.success .pushbox{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.5);color:#fff}
+.success .pushbox .ms,.success .pushbox small{color:#fff}.success .pushbox small{opacity:.85}
 .payc{display:flex;align-items:center;gap:12px;border:1.5px solid var(--red);background:#FFF7F7;border-radius:14px;padding:12px 14px;width:100%;color:var(--ink);font:inherit}
 .payc.off{border-color:var(--line2);background:#fff}
 
@@ -574,6 +586,7 @@ html.ov #app,html.ov .bnav,html.ov .fcart,html.ov .actbar{visibility:hidden}
   <div id="sucWaNote" style="font-size:12.5px;opacity:.9;margin-top:18px;max-width:320px;line-height:18px"></div>
   <div style="width:100%;max-width:360px;display:grid;gap:10px;margin-top:18px">
     <button class="btn-w press" id="sucWa"><span class="ms s" style="vertical-align:-4px">chat</span> Sahkan di WhatsApp</button>
+    <div id="sucPush"></div>
     <button class="btn-wo press" id="sucTrack">Lihat status pesanan</button>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="btn-wo press" id="sucShare">Simpan resit</button><button class="btn-wo press" id="sucHome">Ke Home</button></div>
   </div>
@@ -620,13 +633,13 @@ const COPY={new:['Pesanan diterima','Outlet akan mula sediakan pesanan anda.','r
   served:['Pesanan selesai','Terima kasih! Selamat menjamu selera.','task_alt'],
   cancelled:['Pesanan dibatalkan','Pesanan ini dibatalkan oleh outlet. Hubungi outlet untuk maklumat.','cancel']};
 const FINAL=['collected','delivered','completed','served'];
-const PAY_API='/api/pay';
+const PAY_API='/api/pay',PUSH_API='/api/push';
 
 /* ================= STATE ================= */
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const S={products:FALLBACK_PRODUCTS.slice(),outlet:store.get('ay_outlet',null),mode:store.get('ay_mode','pickup'),cart:store.get('ay_cart',[]),
   orders:store.get('ay_orders',[]),profile:Object.assign({name:'',phone:'',address:'',addressNote:''},store.get('ay_profile',{})),
-  orderNote:store.get('ay_note',''),settings:{},bootAt:Date.now(),fbReady:false,payOnline:false,payMethod:store.get('ay_pay','cash'),user:null,authReady:false,guest:store.get('ay_guest',false),cat:'Semua',query:'',pickupAt:'asap',location:store.get('ay_loc',null),placing:false,fb:null,view:'home',param:null};
+  orderNote:store.get('ay_note',''),settings:{},bootAt:Date.now(),fbReady:false,payOnline:false,payMethod:store.get('ay_pay','cash'),promo:null,promoCode:store.get('ay_promo',''),promoInput:'',promoErr:'',promoBusy:false,push:{enabled:false,vapidKey:null},pushOn:!!store.get('ay_push',''),user:null,authReady:false,guest:store.get('ay_guest',false),cat:'Semua',query:'',pickupAt:'asap',location:store.get('ay_loc',null),placing:false,fb:null,view:'home',param:null};
 if(S.outlet&&!OUTLETS[S.outlet])S.outlet=null;
 
 /* ================= HELPERS ================= */
@@ -659,6 +672,25 @@ const soldOut=p=>!!(p.soldOutByOutlet&&S.outlet&&p.soldOutByOutlet[S.outlet]);
 const addonsFor=p=>Array.isArray(p.addons)?p.addons.filter(a=>a&&a.name).map(a=>({id:String(a.id||a.name),name:String(a.name),price:num(a.price)})):(NO_ADDON_CATEGORIES.includes(p.category)?[]:DEFAULT_ADDONS);
 const unit=l=>num(l.price)+num(l.extras);
 const subtotal=()=>S.cart.reduce((s,l)=>s+unit(l)*l.qty,0);
+/* Kod promo: kira diskaun ikut syarat promo. Server (Firestore rules) semak semula semua syarat. */
+const msOf=x=>x?.toMillis?x.toMillis():x?.seconds?x.seconds*1000:x?Date.parse(x):0;
+function promoCalc(p,sub,outlet){
+  if(!p)return{amt:0};
+  const now=Date.now();
+  if(p.active!==true)return{amt:0,err:'Kod promo ini tidak aktif.',hard:true};
+  if(p.startAt&&now<msOf(p.startAt))return{amt:0,err:`Promo bermula ${fmtDate(msOf(p.startAt))}.`,hard:true};
+  if(p.endAt&&now>msOf(p.endAt))return{amt:0,err:'Kod promo ini sudah tamat.',hard:true};
+  if(Array.isArray(p.outlets)&&p.outlets.length&&!p.outlets.includes(outlet))return{amt:0,err:'Kod promo ini tidak sah untuk outlet ini.'};
+  if(num(p.maxUses)&&num(p.used)>=num(p.maxUses))return{amt:0,err:'Kod promo ini sudah habis digunakan.',hard:true};
+  if(sub<num(p.minSpend))return{amt:0,err:`Belanja minimum ${money(num(p.minSpend))} untuk guna kod ini. Tambah ${money(num(p.minSpend)-sub)} lagi.`};
+  let a=p.type==='fixed'?num(p.value):sub*num(p.value)/100;
+  if(p.type!=='fixed'&&num(p.maxDiscount))a=Math.min(a,num(p.maxDiscount));
+  a=Math.floor(Math.min(a,sub)*100)/100;
+  return a>0?{amt:a}:{amt:0,err:'Kod promo ini tidak memberi diskaun.'};
+}
+const promoNow=()=>promoCalc(S.promo,subtotal(),S.outlet);
+const disc=()=>promoNow().amt;
+const promoLabel=p=>p?(p.type==='fixed'?`Diskaun ${money(num(p.value))}`:`Diskaun ${num(p.value)}%${num(p.maxDiscount)?` (maks ${money(num(p.maxDiscount))})`:''}`):'';
 const count=()=>S.cart.reduce((s,l)=>s+l.qty,0);
 const qtyOf=id=>S.cart.filter(l=>l.id===id).reduce((s,l)=>s+l.qty,0);
 const lineKey=(id,ids,note)=>id+'|'+[...ids].sort().join(',')+'|'+(note||'').trim().toLowerCase();
@@ -685,6 +717,7 @@ function receipt(o){
   L.push(`Nama: ${o.name||''}`,`Tel: ${o.phone||''}`,'');
   (o.items||[]).forEach(i=>L.push(`${num(i.qty)||1}x ${i.name}${i.extrasList?.length?` (+${i.extrasList.join(', ')})`:''}${i.note?` [${i.note}]`:''} — ${money((num(i.price)+num(i.extras))*(num(i.qty)||1))}`));
   if(num(o.deliveryFee))L.push(`Yuran penghantaran${o.deliveryDistanceKm?` (±${o.deliveryDistanceKm} km)`:''}: ${money(o.deliveryFee)}`);
+  if(num(o.discount))L.push(`Promo ${o.promoCode||''}: -${money(o.discount)}`);
   L.push(`*Jumlah: ${money(o.total)}*`);
   if(del){L.push('',`Alamat: ${o.deliveryAddress||''}`);if(o.deliveryNote)L.push(`Nota rider: ${o.deliveryNote}`);if(o.deliveryLocation?.lat)L.push(`Lokasi: https://maps.google.com/?q=${o.deliveryLocation.lat},${o.deliveryLocation.lng}`)}
   if(o.orderNote)L.push(`Catatan: ${o.orderNote}`);
@@ -955,7 +988,7 @@ function rCart(){
   const el=$('#cartBody'),ab=$('#actbar');
   $('#clearCart').classList.toggle('hidden',!S.cart.length);
   if(!S.cart.length){el.innerHTML=`<div class="empty"><div class="ic"><span class="ms">shopping_bag</span></div><b style="font-size:16px">Troli anda kosong</b><div class="muted" style="margin:4px 0 20px">Jom pilih ayam bakar kegemaran anda!</div><button class="btn-o" data-go="menu" style="max-width:220px;margin:auto">LIHAT MENU</button></div>`;ab.classList.add('hidden');return}
-  const sub=subtotal(),f=fee();
+  const sub=subtotal(),f=fee(),d=disc();
   el.innerHTML=`<div class="box">${S.cart.map(l=>`<div class="citem">
       ${cartPic(l)}
       <div class="m"><div class="n">${esc(l.name)}</div>${(()=>{return !lineOk(l)?'<span class="warn">Tidak tersedia di outlet ini</span>':''})()}${l.extrasList?.length?`<div class="x">+ ${esc(l.extrasList.join(', '))}</div>`:''}${l.note?`<div class="x" style="font-style:italic">“${esc(l.note)}”</div>`:''}<div class="price" style="margin-top:4px">${money(unit(l)*l.qty)}</div></div>
@@ -967,7 +1000,8 @@ function rCart(){
     <div class="box box-p">
       <div class="row"><span class="muted">Subtotal</span><span>${money(sub)}</span></div>
       <div class="row"><span class="muted">Yuran penghantaran</span><span>${S.mode!=='delivery'?'—':needPin()?`Dari ${money(delCfg().base)}`:money(f)}</span></div>
-      <div class="row tot"><span>Jumlah</span><span>${money(sub+f)}</span></div>
+      ${d?`<div class="row"><span class="muted">Promo ${esc(S.promo.code)}</span><span class="disc">-${money(d)}</span></div>`:''}
+      <div class="row tot"><span>Jumlah</span><span>${money(sub+f-d)}</span></div>
       ${S.mode==='delivery'&&needPin()?`<div class="muted" style="font-size:11.5px;margin-top:6px">Yuran penghantaran dikira ikut jarak di checkout.</div>`:''}
     </div>`;
   ab.innerHTML=`<button class="btn-r full press" id="toCk">TERUSKAN <span class="ms s">arrow_forward</span></button>`;
@@ -988,7 +1022,7 @@ function rCheckout(){
   const sched=S.pickupAt!=='asap';
   const delClosed=del&&!asap;
   const zone=del&&zoneOn(),dk=distKm(),cfg=delCfg(),far=del&&outOfZone(),pinReq=del&&needPin();
-  const sub=subtotal(),f=fee(),total=sub+f,minO=num(setting().minOrder);
+  const sub=subtotal(),f=fee(),pc=promoNow(),d=pc.amt,total=Math.round((sub+f-d)*100)/100,minO=num(setting().minOrder);
   el.innerHTML=`<div class="ck">
     <span class="lbl">Pilih jenis pesanan</span>
     <div class="opt2">
@@ -1026,11 +1060,18 @@ function rCheckout(){
     </div>`
     :`<div class="payc"><span class="ms f" style="color:var(--red)">${del?'payments':'point_of_sale'}</span><span style="flex:1"><b>${del?'Tunai semasa terima (COD)':'Bayar di kaunter'}</b><br><span class="muted" style="font-size:12px">${del?`Sediakan ${money(total)} tunai untuk rider`:'Tunai atau QR semasa ambil pesanan'}</span></span><span class="ms f" style="color:var(--red)">check_circle</span></div>`}
 
+    <span class="lbl">Kod promo</span>
+    ${S.promo?`<div class="promo-on"><span class="ms f" style="color:#1f8a4c">sell</span><span style="flex:1;min-width:0"><b>${esc(S.promo.code)}</b> · ${esc(promoLabel(S.promo))}${S.promo.desc?`<br><span style="font-size:12px;opacity:.85">${esc(S.promo.desc)}</span>`:''}</span><button class="link" id="promoX">Buang</button></div>
+      ${pc.err?`<div class="promo-er">${esc(pc.err)}</div>`:''}`
+    :`<div class="promo-row"><input class="in" id="promoIn" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="Masukkan kod promo" aria-label="Kod promo" value="${esc(S.promoInput)}"><button class="promo-btn press" id="promoGo" ${S.promoBusy?'disabled':''}>${S.promoBusy?'<span class="spin" style="width:16px;height:16px;border-width:2px"></span>':'Guna'}</button></div>
+      ${S.promoErr?`<div class="promo-er">${S.promoErr}</div>`:''}`}
+
     <span class="lbl">Ringkasan</span>
     <div class="box box-p" style="margin:0 0 12px">
       ${S.cart.map(l=>`<div class="row" style="align-items:flex-start"><span>${l.qty}× ${esc(l.name)}${l.extrasList?.length?`<br><span class="muted" style="font-size:11.5px">+ ${esc(l.extrasList.join(', '))}</span>`:''}</span><span>${money(unit(l)*l.qty)}</span></div>`).join('')}
       <div class="row" style="border-top:1px solid var(--line);margin-top:6px;padding-top:8px"><span class="muted">Subtotal</span><span>${money(sub)}</span></div>
       ${del?`<div class="row"><span class="muted">Yuran penghantaran${dk!==null&&zone?` (±${dk} km)`:''}</span><span>${pinReq?'Pin lokasi dahulu':money(f)}</span></div>`:''}
+      ${d?`<div class="row"><span class="muted">Promo ${esc(S.promo.code)}</span><span class="disc">-${money(d)}</span></div>`:''}
       <div class="row tot"><span>Jumlah</span><span>${money(total)}</span></div>
     </div>
     ${minO&&sub<minO?`<div class="notice warn"><span class="ms s">info</span><div>Minimum order ${money(minO)}. Tambah ${money(minO-sub)} lagi.</div></div>`:''}
@@ -1043,7 +1084,11 @@ function rCheckout(){
   el.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{save();S.pickupAt=b.dataset.w==='asap'?'asap':(sl[0]??'asap');vib(5);rCheckout()});
   el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{save();S.pickupAt=Number(b.dataset.s);vib(5);rCheckout()});
   $('#pinB')&&($('#pinB').onclick=pin);
-  el.querySelectorAll('input,textarea').forEach(i=>i.addEventListener('change',save));
+  const pin_=$('#promoIn');
+  if(pin_){pin_.oninput=()=>{S.promoInput=pin_.value;if(S.promoErr){S.promoErr='';const e=el.querySelector('.promo-er');e&&e.remove()}};pin_.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();applyPromo()}}}
+  $('#promoGo')&&($('#promoGo').onclick=applyPromo);
+  $('#promoX')&&($('#promoX').onclick=()=>{save();clearPromo();vib(5);rCheckout()});
+  el.querySelectorAll('input:not(#promoIn),textarea').forEach(i=>i.addEventListener('change',save));
   el.querySelectorAll('.field input,.field textarea').forEach(i=>i.addEventListener('input',()=>i.closest('.field').classList.remove('err')));
 }
 function save(){
@@ -1079,29 +1124,35 @@ async function place(){
   if(na.length)return dialog({title:'Ada item tidak tersedia',body:`${na.map(l=>esc(l.name)).join(', ')} tidak tersedia di outlet ini. Sila buang dari troli.`});
   if(!S.user){showLogin();return}
   if(!S.fb)return dialog({title:'Tiada sambungan',body:'App tidak dapat sambung ke server. Semak internet anda dan cuba lagi.'});
-  const o=OUTLETS[S.outlet],sub=subtotal(),f=fee(),total=Math.round((sub+f)*100)/100;
+  const pc=promoNow();
+  if(S.promo&&pc.err){rCheckout();return dialog({title:'Kod promo tidak dapat digunakan',body:`${esc(pc.err)}<br><br>Buang kod promo atau kemas kini troli anda untuk teruskan.`})}
+  const o=OUTLETS[S.outlet],sub=subtotal(),f=fee(),dsc=pc.amt,total=Math.round((sub+f-dsc)*100)/100;
   const when=S.pickupAt==='asap'?`Sekarang (~${prepMin()} min)`:t12(Number(S.pickupAt));
   const online=S.payOnline&&S.payMethod==='online';
   if(online&&total<1)return dialog({title:'Jumlah terlalu kecil',body:'Bayaran online memerlukan jumlah sekurang-kurangnya RM1.00. Sila pilih bayaran tunai.'});
   const ok=await dialog({title:'Sahkan pesanan',body:`<div style="display:grid;gap:8px;color:var(--ink)">
     <div><b>${del?'Delivery COD':'Pickup'}</b> · ${esc(o.short)}</div>
     <div>${del?`${esc(P.address.slice(0,70))}${distKm()!==null&&zoneOn()?` <span class="muted">(±${distKm()} km)</span>`:''}`:`Waktu pickup: <b>${esc(when)}</b>`}</div>
-    <div>${count()} item · <b style="color:var(--red)">${money(total)}</b></div>
+    <div>${count()} item · <b style="color:var(--red)">${money(total)}</b>${dsc?` <span class="disc" style="font-size:12px">(jimat ${money(dsc)})</span>`:''}</div>
     <div>${online?'Bayar online (DuitNow QR / e-wallet / FPX) selepas ini':del?'Bayar tunai kepada rider':'Bayar di kaunter'}</div></div>`,ok:online?'Teruskan':'Hantar',cancel:'Semak'});
   if(!ok)return;
   S.placing=true;rCheckout();
   const phone=normPhone(P.phone);
   const order={id:'AY'+Date.now().toString().slice(-5)+String(Math.floor(Math.random()*100)).padStart(2,'0'),created:new Date().toISOString(),name:P.name,phone,mode:S.mode,orderType:S.mode,outlet:S.outlet,outletId:S.outlet,
     items:S.cart.map(l=>({id:l.id,name:l.name,variant:l.variant||null,price:l.price,qty:l.qty,extras:l.extras,extrasList:l.extrasList||[],note:l.note||'',category:l.category||'',imageUrl:l.imageUrl||''})),
-    itemCount:count(),subtotal:Math.round(sub*100)/100,deliveryFee:f,total,status:online?'awaiting_payment':'new',orderStatus:online?'awaiting_payment':'new',etaMinutes:num(setting().defaultEta),
+    itemCount:count(),subtotal:Math.round(sub*100)/100,deliveryFee:f,discount:dsc,promoCode:dsc?S.promo.code:null,total,status:online?'awaiting_payment':'new',orderStatus:online?'awaiting_payment':'new',etaMinutes:num(setting().defaultEta),
     pickupTime:!del&&S.pickupAt!=='asap'?hhmm(Number(S.pickupAt)):null,orderNote:S.orderNote.trim(),
     paymentMethod:online?'online':del?'cod':'counter',paymentStatus:'unpaid',deliveryAddress:del?P.address:null,deliveryNote:del?(P.addressNote||''):null,
     deliveryContact:del?phone:null,deliveryLocation:del&&S.location?{lat:S.location.lat,lng:S.location.lng}:null,
-    deliveryDistanceKm:del&&zoneOn()?distKm():null,shortNo:null,source:'web-v16'};
-  try{const r=await S.fb.createOrder(order);order.firestoreId=r.id}
-  catch(err){console.error(err);S.placing=false;rCheckout();return dialog({title:'Pesanan gagal dihantar',body:'Semak sambungan internet anda dan cuba lagi. Troli anda masih disimpan.'})}
+    deliveryDistanceKm:del&&zoneOn()?distKm():null,shortNo:null,source:'web-v18'};
+  try{const r=await S.fb.createOrder(order,dsc?S.promo:null);order.firestoreId=r.id}
+  catch(err){console.error(err);S.placing=false;
+    if(dsc&&/permission|insufficient/i.test(String(err?.code||err?.message||''))){
+      const code=S.promo.code;const p=await S.fb.getPromo(code).catch(()=>null);S.promo=p;if(!p)clearPromo();rCheckout();
+      return dialog({title:'Kod promo tidak lagi sah',body:`Kod <b>${esc(code)}</b> tidak dapat digunakan untuk pesanan ini (mungkin sudah tamat, habis, atau anda sudah menggunakannya). Pesanan belum dihantar — sila buang kod promo dan cuba lagi.`})}
+    rCheckout();return dialog({title:'Pesanan gagal dihantar',body:'Semak sambungan internet anda dan cuba lagi. Troli anda masih disimpan.'})}
   S.placing=false;S.orders=[order,...S.orders.filter(x=>x.firestoreId!==order.firestoreId)];store.set('ay_orders',S.orders.slice(0,30));
-  S.cart=[];S.orderNote='';S.pickupAt='asap';persist();vib([30,60,30]);
+  S.cart=[];S.orderNote='';S.pickupAt='asap';clearPromo();persist();vib([30,60,30]);
   if(online)return startPayment(order.firestoreId);
   success(order);
 }
@@ -1119,6 +1170,56 @@ async function startPayment(orderId){
     dialog({title:'Halaman bayaran tidak dapat dibuka',body:esc(e.message&&e.message!=='Gagal'?e.message:'Sila cuba lagi sebentar.')+'<br><br>Pesanan anda disimpan. Tekan <b>Bayar sekarang</b> di halaman status untuk cuba lagi.'});
   }
 }
+function clearPromo(){S.promo=null;S.promoCode='';S.promoErr='';S.promoInput='';store.set('ay_promo','')}
+async function applyPromo(){
+  save();
+  const code=String($('#promoIn')?.value||S.promoInput||'').trim().toUpperCase().replace(/\s+/g,'');
+  S.promoInput=code;S.promoErr='';
+  if(!code){S.promoErr='Masukkan kod promo.';return rCheckout()}
+  if(!/^[A-Z0-9]{3,20}$/.test(code)){S.promoErr='Kod promo tidak sah.';return rCheckout()}
+  if(!S.user||S.user.guest){S.promoErr='Kod promo hanya untuk akaun Google. <button class="link" id="promoLogin" style="color:inherit;font-weight:700;text-decoration:underline">Log masuk</button>';rCheckout();
+    $('#promoLogin')&&($('#promoLogin').onclick=async()=>{try{await S.fb.login();S.promoErr='';rCheckout()}catch(e){if(!/popup-closed|cancelled-popup/.test(e?.code||''))toast('Log masuk gagal. Sila cuba lagi.')}});return}
+  if(!S.fb){S.promoErr='Tiada sambungan. Cuba lagi.';return rCheckout()}
+  S.promoBusy=true;rCheckout();
+  try{
+    const p=await S.fb.getPromo(code);
+    if(!p){S.promoErr='Kod promo tidak dijumpai.';return}
+    const c=promoCalc(p,subtotal(),S.outlet);
+    if(c.hard){S.promoErr=esc(c.err);return}
+    if(p.oncePerCustomer&&await S.fb.promoUsed(code)){S.promoErr='Anda sudah menggunakan kod promo ini.';return}
+    S.promo=p;S.promoCode=code;S.promoInput='';store.set('ay_promo',code);vib(15);
+    toast(c.amt?`Kod ${code} digunakan — jimat ${money(c.amt)}`:`Kod ${code} disimpan`);
+  }catch(e){console.warn('promo',e);S.promoErr='Tidak dapat semak kod promo. Cuba lagi.'}
+  finally{S.promoBusy=false;if(S.view==='checkout')rCheckout()}
+}
+/* Notifikasi status pesanan */
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function pushState(){
+  if(!S.push.enabled)return'off';
+  if(!('Notification' in window)||!('serviceWorker' in navigator)||!('PushManager' in window))return isIOS&&!standalone?'ios':'off';
+  if(Notification.permission==='denied')return'denied';
+  if(Notification.permission==='granted'&&S.pushOn)return'on';
+  return'ask';
+}
+function pushBox(){
+  const st=pushState();
+  if(st==='ask')return`<button class="pushbox press" data-push><span class="ms f">notifications_active</span><span style="flex:1"><b>Beritahu saya bila pesanan siap</b><small>Dapat notifikasi di telefon walaupun app ditutup</small></span><span class="ms">chevron_right</span></button>`;
+  if(st==='on')return`<div class="pushbox"><span class="ms f">notifications_active</span><span style="flex:1"><b>Notifikasi aktif</b><small>Kami akan beritahu bila status pesanan berubah</small></span></div>`;
+  if(st==='ios')return`<div class="pushbox"><span class="ms">notifications</span><span style="flex:1"><b>Nak notifikasi bila siap?</b><small>Di iPhone: tekan butang Kongsi, pilih "Add to Home Screen", kemudian buka Ayenas dari skrin utama.</small></span></div>`;
+  if(st==='denied')return`<div class="pushbox"><span class="ms">notifications</span><span style="flex:1"><b>Notifikasi disekat</b><small>Benarkan notifikasi untuk laman ini dalam tetapan browser jika mahu dimaklumkan.</small></span></div>`;
+  return'';
+}
+function bindPush(root){root?.querySelectorAll('[data-push]').forEach(b=>b.onclick=async()=>{
+  b.disabled=true;
+  try{await S.fb.enablePush();toast('Notifikasi dihidupkan.');vib(15)}
+  catch(e){console.warn('push',e);toast(Notification.permission==='denied'?'Notifikasi disekat oleh browser.':'Tidak dapat hidupkan notifikasi. Cuba lagi.')}
+  finally{refreshPush()}
+})}
+function refreshPush(){
+  const sp=$('#sucPush');if(sp&&$('#success').classList.contains('show')){sp.innerHTML=pushBox();bindPush(sp)}
+  if(S.view==='track')render();
+}
 function success(o){
   const del=modeOf(o)==='delivery';
   $('#sucNo').textContent=(o.shortNo?'':'#')+ono(o);
@@ -1127,6 +1228,7 @@ function success(o){
   $('#sucWaNote').textContent=oi?.phone?'Tekan "Sahkan di WhatsApp" supaya outlet dapat butiran penuh pesanan anda dengan cepat.':'';
   $('#sucWa').onclick=()=>open(wa(oi.phone,receipt(o)+'\n\nSaya nak sahkan pesanan ini.'),'_blank','noopener');
   $('#sucShare').onclick=()=>shareReceipt(o);
+  $('#sucPush').innerHTML=pushBox();bindPush($('#sucPush'));
   $('#sucSub').textContent=del?'Kami akan hantar ke alamat anda. Sediakan tunai untuk rider.':(o.pickupTime?`Pesanan akan siap pada ${t12(toMin(o.pickupTime))}. Bayar di kaunter.`:`Pesanan akan siap dalam ~${prepMin()} minit. Bayar di kaunter.`);
   $('#actbar').classList.add('hidden');
   const s=$('#success');s.classList.add('show');
@@ -1193,9 +1295,11 @@ function rTrack(){
       ${(o.items||[]).map(i=>`<div class="row" style="align-items:flex-start"><span>${num(i.qty)||1}× ${esc(i.name)}${i.extrasList?.length?`<br><span class="muted" style="font-size:11.5px">+ ${esc(i.extrasList.join(', '))}</span>`:''}</span><span>${money((num(i.price)+num(i.extras))*(num(i.qty)||1))}</span></div>`).join('')}
       ${o.orderNote?`<div class="muted" style="font-size:12px;margin-top:6px;font-style:italic">Catatan: “${esc(o.orderNote)}”</div>`:''}
       ${num(o.deliveryFee)?`<div class="row"><span class="muted">Yuran penghantaran</span><span>${money(o.deliveryFee)}</span></div>`:''}
+      ${num(o.discount)?`<div class="row"><span class="muted">Promo ${esc(o.promoCode||'')}</span><span class="disc">-${money(o.discount)}</span></div>`:''}
       <div class="row tot"><span>Jumlah</span><span>${money(o.total)}</span></div>
     </div>
     <div style="padding:4px 14px 20px;display:grid;gap:10px">
+      ${!done&&!can&&!awaiting(o)?pushBox():''}
       ${awaiting(o)&&o.paymentStatus!=='paid'?`<button class="btn-r full press" id="trPay"><span class="ms s">qr_code_2</span>BAYAR SEKARANG · ${money(o.total)}</button><div class="muted" style="font-size:12px;text-align:center;line-height:17px">Pesanan akan dihantar ke dapur selepas bayaran berjaya. Jika anda sudah bayar, status akan dikemas kini sendiri dalam beberapa saat.</div>`:''}
       ${oi?.phone&&!done?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><a class="btn-g press" href="tel:+${esc(oi.phone)}"><span class="ms s">call</span>Telefon</a><a class="btn-g press" target="_blank" rel="noopener" href="${esc(wa(oi.phone,`Hai Ayenas, saya nak tanya tentang pesanan ${ono(o)}.\n\n${receipt(o)}`))}"><span class="ms s">chat</span>WhatsApp</a></div>`:''}
       <button class="btn-g press" id="trShare"><span class="ms s">receipt_long</span>Simpan / kongsi resit</button>
@@ -1205,6 +1309,7 @@ function rTrack(){
   $('#trRe')&&($('#trRe').onclick=()=>reorder(o.firestoreId));
   $('#trShare').onclick=()=>shareReceipt(o);
   $('#trPay')&&($('#trPay').onclick=()=>startPayment(o.firestoreId));
+  bindPush(el);
 }
 
 /* ---------- PROFILE ---------- */
@@ -1232,7 +1337,7 @@ function rProfile(){
     :S.user?`<div class="box box-p"><div class="sec-t">Akaun</div>
       <div style="display:flex;gap:12px;align-items:center"><span class="ms f" style="color:var(--red)">person</span><div style="flex:1;min-width:0"><b class="ell" style="display:block">${esc(S.user.name||'Pengguna Google')}</b><span class="muted ell" style="display:block;font-size:12px">${esc(S.user.email||'')}</span></div></div>
       <button class="btn-o press" id="logout" style="margin-top:12px">LOG KELUAR</button></div>`:''}
-    <div class="muted" style="text-align:center;font-size:11px;padding:14px">Ayenas · v17</div>`;
+    <div class="muted" style="text-align:center;font-size:11px;padding:14px">Ayenas · v18</div>`;
   const sv=()=>{S.profile.name=$('#pN').value.trim();S.profile.phone=$('#pP').value.trim();S.profile.address=$('#pA').value.trim();persist();$('#pfS').textContent='Disimpan';setTimeout(()=>{const x=$('#pfS');if(x)x.textContent=''},1800)};
   ['#pN','#pP','#pA'].forEach(s=>$(s).addEventListener('change',sv));
   $('#inst')&&($('#inst').onclick=async()=>{installEvt.prompt();await installEvt.userChoice;installEvt=null;rProfile()});
@@ -1309,8 +1414,17 @@ $('#guestLogin').onclick=async()=>{
  if(pv){history.replaceState(null,'',location.pathname+location.hash);
    setTimeout(()=>toast(pv==='ok'?'Pembayaran berjaya! Pesanan dihantar ke dapur.':'Pembayaran belum selesai. Anda boleh cuba lagi.'),900);}}
 
+/* Notifikasi tempatan bila app di latar belakang (sandaran jika push dari server tiada) */
+function localNotify(o){
+  try{
+    if(document.visibilityState!=='hidden'||window.Notification?.permission!=='granted'||!['preparing','ready','on-the-way','cancelled'].includes(o.status))return;
+    const c=COPY[o.status],t=Array.isArray(c)?c[0]:c?.[modeOf(o)]?.[0];if(!t)return;
+    navigator.serviceWorker?.ready.then(reg=>reg.showNotification(`Pesanan ${ono(o)}: ${t}`,{tag:'ay-'+o.firestoreId,icon:'./icon-192.png',badge:'./icon-192.png',data:{url:location.origin+'/#/track/'+o.firestoreId}}));
+  }catch{}
+}
 /* ================= BOOT ================= */
 const hideSplash=()=>$('#splash').classList.add('hide');
+fetch(PUSH_API+'/config',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{if(!c?.enabled)return;S.push={enabled:true,vapidKey:c.vapidKey};if(S.user&&!S.user.guest&&window.Notification?.permission==='granted')S.fb?.enablePush(true).catch(()=>{});refreshPush()}).catch(()=>{});
 fetch(PAY_API+'/config',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{S.payOnline=!!c?.enabled;if(S.view==='checkout')rCheckout()}).catch(()=>{});
 go(location.hash.replace(/^#\//,'')||'home',{replace:true});
 // Splash kekal sehingga status log masuk diketahui (maks 6 saat)
@@ -1320,7 +1434,7 @@ setTimeout(()=>{if(!S.authReady){hideSplash();showLogin()}},6000);
 (async()=>{
   try{
     const[{initializeApp},A,fs]=await Promise.all([import(FB+'firebase-app.js'),import(FB+'firebase-auth.js'),import(FB+'firebase-firestore.js')]);
-    const{getFirestore,collection,doc,setDoc,addDoc,onSnapshot,query,where,serverTimestamp,increment,runTransaction}=fs;
+    const{getFirestore,collection,doc,setDoc,addDoc,getDoc,onSnapshot,query,where,serverTimestamp,increment,runTransaction,writeBatch,arrayUnion}=fs;
     const app=initializeApp(firebaseConfig),auth=A.getAuth(app),db=getFirestore(app);
     const{onAuthStateChanged,signInAnonymously,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,linkWithPopup,signOut,browserLocalPersistence,setPersistence}=A;
     try{await setPersistence(auth,browserLocalPersistence)}catch{}
@@ -1343,8 +1457,21 @@ setTimeout(()=>{if(!S.authReady){hideSplash();showLogin()}},6000);
       }
     },
     async guest(){const u=auth.currentUser;if(u&&u.isAnonymous){handleAuth(u);return}return signInAnonymously(auth)},
-    async logout(){S.guest=false;store.set('ay_guest',false);await signOut(auth);S.orders=[];store.set('ay_orders',[]);go('home',{replace:true});toast('Anda telah log keluar.')},
-    async createOrder(order){
+    async logout(){S.guest=false;clearPromo();store.set('ay_guest',false);await signOut(auth);S.orders=[];store.set('ay_orders',[]);go('home',{replace:true});toast('Anda telah log keluar.')},
+    async getPromo(code){const sn=await getDoc(doc(db,'promos',code));return sn.exists()?{...sn.data(),code}:null},
+    async promoUsed(code){const u=await user();try{return(await getDoc(doc(db,'promoUses',`${code}_${u.uid}`))).exists()}catch{return false}},
+    async enablePush(silent){
+      const u=await user();if(!S.push.enabled)throw new Error('push-disabled');
+      const{getMessaging,getToken,isSupported}=await import(FB+'firebase-messaging.js');
+      if(!await isSupported())throw new Error('unsupported');
+      if(Notification.permission!=='granted'){if(silent)return;if(await Notification.requestPermission()!=='granted')throw new Error('denied')}
+      const reg=await navigator.serviceWorker.ready;
+      const t=await getToken(getMessaging(app),{vapidKey:S.push.vapidKey,serviceWorkerRegistration:reg});
+      if(!t)throw new Error('no-token');
+      if(store.get('ay_push','')!==t||!silent)await setDoc(doc(db,'customers',u.uid),{pushTokens:arrayUnion(t),updatedAt:serverTimestamp()},{merge:true});
+      store.set('ay_push',t);S.pushOn=true;
+    },
+    async createOrder(order,promo){
       const u=await user();
       try{
         const d=new Date(),ymd=`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
@@ -1354,7 +1481,16 @@ setTimeout(()=>{if(!S.authReady){hideSplash();showLogin()}},6000);
           new Promise((_,rej)=>setTimeout(()=>rej(new Error('counter timeout')),4000))]);
         order.shortNo=`${OUT_PREFIX[order.outletId]||'A'}-${String(n).padStart(3,'0')}`;
       }catch(e){console.warn('Nombor pendek tidak tersedia, guna ID penuh',e);order.shortNo=null}
-      const ref=await addDoc(collection(db,'orders'),{...order,customerUid:u.uid,customerEmail:u.email||null,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+      const data={...order,customerUid:u.uid,customerEmail:u.email||null,createdAt:serverTimestamp(),updatedAt:serverTimestamp()};
+      let ref;
+      if(promo){
+        // Pesanan + kiraan guna promo ditulis serentak; rules tolak jika syarat promo tidak dipenuhi
+        ref=doc(collection(db,'orders'));const b=writeBatch(db);
+        b.set(ref,data);
+        b.update(doc(db,'promos',promo.code),{used:increment(1),lastOrderId:ref.id});
+        if(promo.oncePerCustomer)b.set(doc(db,'promoUses',`${promo.code}_${u.uid}`),{code:promo.code,uid:u.uid,orderId:ref.id,at:serverTimestamp()});
+        await b.commit();
+      }else ref=await addDoc(collection(db,'orders'),data);
       setDoc(doc(db,'customers',u.uid),{name:order.name,email:u.email||null,phone:order.phone,phoneDigits:order.phone.replace(/\D/g,''),lastOutletId:order.outletId,lastOrderType:order.orderType,
         ...(order.deliveryAddress?{lastAddress:order.deliveryAddress}:{}),lastOrderAt:serverTimestamp(),updatedAt:serverTimestamp(),orderCount:increment(1),totalSpend:increment(Number(order.total||0))},{merge:true}).catch(e=>console.warn('customer',e));
       return ref;
@@ -1383,6 +1519,8 @@ setTimeout(()=>{if(!S.authReady){hideSplash();showLogin()}},6000);
       if(!u.isAnonymous){S.guest=false;store.set('ay_guest',false)}
       if(!S.profile.name&&u.displayName){S.profile.name=u.displayName;persist()}
       if(wasLogin||first)afterLogin();
+      if(S.promoCode&&!S.promo&&!u.isAnonymous)S.fb.getPromo(S.promoCode).then(p=>{if(p){S.promo=p;if(['cart','checkout'].includes(S.view))render()}else clearPromo()}).catch(()=>{});
+      if(S.push.enabled&&!u.isAnonymous&&window.Notification?.permission==='granted')S.fb.enablePush(true).then(refreshPush).catch(()=>{});
       if(wasLogin)toast(u.isAnonymous?'Anda masuk sebagai tetamu.':`Selamat datang${u.displayName?', '+u.displayName.split(' ')[0]:''}!`);
       render();
     };
@@ -1397,7 +1535,7 @@ setTimeout(()=>{if(!S.authReady){hideSplash();showLogin()}},6000);
       un?.();
       un=onSnapshot(query(collection(db,'orders'),where('customerUid','==',u.uid)),snap=>{
         const r=snap.docs.map(d=>({firestoreId:d.id,...d.data()})).sort((a,b)=>tsMs(b)-tsMs(a));
-        r.forEach(o=>{const p=prev[o.firestoreId];if(p&&p!==o.status){vib([40,60,40]);const c=COPY[o.status],t=Array.isArray(c)?c[0]:c?.[modeOf(o)]?.[0];if(t&&!(S.view==='track'&&S.param===o.firestoreId))toast(`${ono(o)}: ${t}`,{label:'LIHAT',fn:()=>go('track/'+o.firestoreId)})}prev[o.firestoreId]=o.status});
+        r.forEach(o=>{const p=prev[o.firestoreId];if(p&&p!==o.status){vib([40,60,40]);localNotify(o);const c=COPY[o.status],t=Array.isArray(c)?c[0]:c?.[modeOf(o)]?.[0];if(t&&!(S.view==='track'&&S.param===o.firestoreId))toast(`${ono(o)}: ${t}`,{label:'LIHAT',fn:()=>go('track/'+o.firestoreId)})}prev[o.firestoreId]=o.status});
         S.orders=r;store.set('ay_orders',r.slice(0,30).map(o=>({...o,createdAt:o.createdAt?{seconds:o.createdAt.seconds}:null,updatedAt:null})));
         const typing=document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName);
         if(['orders','track'].includes(S.view)||(S.view==='profile'&&!typing))render();else chrome();
