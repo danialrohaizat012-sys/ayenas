@@ -9,7 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Ayenas Ayam Bakar — Order Online">
 <meta property="og:description" content="Order ayam bakar Ayenas untuk Pickup atau Delivery (COD) di Tanah Merah & Lembah Sireh.">
-<meta property="og:image" content="https://ayenas.vercel.app/korean.jpg">
+<meta property="og:image" content="https://ayenas.my/korean.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..700,0..1,0&icon_names=add,add_circle,add_shopping_cart,arrow_back_ios_new,arrow_forward,bakery_dining,block,call,cancel,chat,check,check_circle,chevron_right,close,cloud_off,coffee,delete,dinner_dining,directions,egg,emoji_food_beverage,error,expand_more,fastfood,home,hourglass_top,icecream,info,install_mobile,inventory_2,local_cafe,local_drink,local_fire_department,location_on,lunch_dining,my_location,nutrition,outdoor_grill,payments,person,point_of_sale,ramen_dining,receipt_long,remove,replay,restaurant,restaurant_menu,rice_bowl,schedule,search,search_off,set_meal,shopping_bag,skillet,storefront,takeout_dining,tapas,task_alt,two_wheeler,water_drop,where_to_vote&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..700,0..1,0&icon_names=add,add_circle,add_shopping_cart,arrow_back_ios_new,arrow_forward,bakery_dining,block,call,cancel,chat,check,check_circle,chevron_right,close,cloud_off,coffee,delete,dinner_dining,directions,egg,emoji_food_beverage,error,expand_more,fastfood,home,hourglass_top,icecream,info,install_mobile,inventory_2,local_cafe,local_drink,local_fire_department,location_on,lunch_dining,my_location,nutrition,outdoor_grill,payments,person,point_of_sale,qr_code_2,radio_button_unchecked,ramen_dining,receipt_long,remove,replay,restaurant,restaurant_menu,rice_bowl,schedule,search,search_off,set_meal,shopping_bag,skillet,storefront,takeout_dining,tapas,task_alt,two_wheeler,water_drop,where_to_vote&display=block" rel="stylesheet">
 <style>
 /* =========================================================
    AYENAS v14 — Bold red brand UI
@@ -288,7 +288,8 @@ textarea.ta:focus,input.in:focus{border-color:var(--red)}
 .field.err .er{display:block}
 .pinrow{display:flex;align-items:center;gap:10px;width:100%;border:1px dashed var(--line2);background:#fff;border-radius:12px;padding:11px 12px;text-align:left;font-size:13px}
 .pinrow.ok{border-style:solid;border-color:var(--green);background:var(--green-l)}
-.payc{display:flex;align-items:center;gap:12px;border:1.5px solid var(--red);background:#FFF7F7;border-radius:14px;padding:12px 14px}
+.payc{display:flex;align-items:center;gap:12px;border:1.5px solid var(--red);background:#FFF7F7;border-radius:14px;padding:12px 14px;width:100%;color:var(--ink);font:inherit}
+.payc.off{border-color:var(--line2);background:#fff}
 
 /* Tracking */
 .trk-head{background:var(--red);color:#fff;padding:0 0 46px}
@@ -321,6 +322,7 @@ textarea.ta:focus,input.in:focus{border-color:var(--red)}
 .chip.preparing{background:var(--red-l);color:var(--red-d)}
 .chip.ready,.chip.on-the-way{background:var(--green-l);color:#14702F}
 .chip.cancelled{background:var(--red-l);color:var(--red-d)}
+.chip.awaiting_payment{background:#FFF5D6;color:#6B4C00}
 
 /* Profile */
 .prof-head{background:var(--red);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 60px;text-align:center}
@@ -553,6 +555,8 @@ html.ov #app,html.ov .bnav,html.ov .fcart,html.ov .actbar{visibility:hidden}
   </div>
 </div>
 
+<div class="success" id="payWait" role="status" aria-live="polite" style="z-index:85"><span class="spin" style="width:44px;height:44px;border-width:4px"></span><h2 style="font-size:20px;margin:24px 0 6px">Membuka halaman bayaran…</h2><div style="opacity:.9">Anda akan dibawa ke Billplz untuk bayar dengan DuitNow QR, e-wallet atau FPX.</div></div>
+
 <div class="success" id="success" role="dialog" aria-modal="true" aria-labelledby="sucT">
   <div class="ok"><span class="ms">check</span></div>
   <h2 id="sucT" style="font-size:26px;margin:30px 0 6px">Order diterima!</h2>
@@ -598,6 +602,7 @@ const FALLBACK_PRODUCTS=[
 const FLOW={pickup:[['new','Diterima'],['preparing','Disediakan'],['ready','Sedia'],['collected','Selesai']],
             delivery:[['new','Diterima'],['preparing','Disediakan'],['on-the-way','Dihantar'],['delivered','Selesai']]};
 const COPY={new:['Pesanan diterima','Outlet akan mula sediakan pesanan anda.','receipt_long'],
+  awaiting_payment:['Menunggu pembayaran','Selesaikan bayaran online untuk hantar pesanan ke dapur.','payments'],
   preparing:['Pesanan sedang disediakan','Kami sedang menyediakan pesanan terbaik untuk anda.','skillet'],
   ready:{pickup:['Sedia untuk diambil!','Tunjukkan nombor pesanan di kaunter.','shopping_bag'],delivery:['Sedia untuk dihantar','Rider akan bertolak sebentar lagi.','inventory_2']},
   'on-the-way':['Dalam perjalanan','Sediakan wang tunai untuk bayaran COD.','two_wheeler'],
@@ -607,12 +612,13 @@ const COPY={new:['Pesanan diterima','Outlet akan mula sediakan pesanan anda.','r
   served:['Pesanan selesai','Terima kasih! Selamat menjamu selera.','task_alt'],
   cancelled:['Pesanan dibatalkan','Pesanan ini dibatalkan oleh outlet. Hubungi outlet untuk maklumat.','cancel']};
 const FINAL=['collected','delivered','completed','served'];
+const PAY_API='/api/pay';
 
 /* ================= STATE ================= */
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const S={products:FALLBACK_PRODUCTS.slice(),outlet:store.get('ay_outlet',null),mode:store.get('ay_mode','pickup'),cart:store.get('ay_cart',[]),
   orders:store.get('ay_orders',[]),profile:Object.assign({name:'',phone:'',address:'',addressNote:''},store.get('ay_profile',{})),
-  orderNote:store.get('ay_note',''),settings:{},bootAt:Date.now(),fbReady:false,user:null,authReady:false,guest:store.get('ay_guest',false),cat:'Semua',query:'',pickupAt:'asap',location:store.get('ay_loc',null),placing:false,fb:null,view:'home',param:null};
+  orderNote:store.get('ay_note',''),settings:{},bootAt:Date.now(),fbReady:false,payOnline:false,payMethod:store.get('ay_pay','cash'),user:null,authReady:false,guest:store.get('ay_guest',false),cat:'Semua',query:'',pickupAt:'asap',location:store.get('ay_loc',null),placing:false,fb:null,view:'home',param:null};
 if(S.outlet&&!OUTLETS[S.outlet])S.outlet=null;
 
 /* ================= HELPERS ================= */
@@ -653,6 +659,8 @@ const fmtTime=ms=>ms?new Date(ms).toLocaleTimeString('ms-MY',{hour:'numeric',min
 const fmtDate=ms=>ms?new Date(ms).toLocaleDateString('ms-MY',{day:'numeric',month:'short',year:'numeric'}):'';
 const modeOf=o=>(o.orderType||o.mode)==='delivery'?'delivery':'pickup';
 const active=o=>!FINAL.includes(o.status||'new')&&o.status!=='cancelled';
+const awaiting=o=>o.status==='awaiting_payment';
+const payLabel=o=>o.paymentMethod==='online'?(o.paymentStatus==='paid'?'Online — sudah dibayar':'Online — belum dibayar'):o.paymentStatus==='paid'?'Sudah dibayar':modeOf(o)==='delivery'?'Tunai kepada rider (COD)':'Di kaunter';
 const parseHours=h=>Array.isArray(h)&&h.length===7?h.map(x=>Array.isArray(x)&&x.length===2?x:(typeof x==='string'&&/^\d{1,2}:\d{2}-\d{1,2}:\d{2}$/.test(x)?x.split('-'):null)):null;
 const outletInfo=id=>{const o=OUTLETS[id];if(!o)return null;const st=S.settings[id]||{};return {...o,phone:String(st.phone||o.phone||'').replace(/\D/g,''),hours:parseHours(st.hours)||o.hours,address:st.address||o.address}};
 const toMin=t=>{const[h,m]=String(t).split(':').map(Number);return h*60+(m||0)};
@@ -670,6 +678,7 @@ function receipt(o){
   L.push(`*Jumlah: ${money(o.total)}*`);
   if(del){L.push('',`Alamat: ${o.deliveryAddress||''}`);if(o.deliveryNote)L.push(`Nota rider: ${o.deliveryNote}`);if(o.deliveryLocation?.lat)L.push(`Lokasi: https://maps.google.com/?q=${o.deliveryLocation.lat},${o.deliveryLocation.lng}`)}
   if(o.orderNote)L.push(`Catatan: ${o.orderNote}`);
+  L.push(`Bayaran: ${payLabel(o)}`);
   if(o.shortNo)L.push('',`Rujukan: ${o.id}`);
   return L.join('\n');
 }
@@ -1001,7 +1010,11 @@ function rCheckout(){
     <div class="field" id="fP"><label for="cP">No. telefon *</label><input class="in" id="cP" type="tel" inputmode="tel" maxlength="16" autocomplete="tel" enterkeyhint="done" value="${esc(P.phone)}" placeholder="012-345 6789"><div class="er">Nombor tidak sah. Contoh: 012-345 6789</div></div>
 
     <span class="lbl">Bayaran</span>
-    <div class="payc"><span class="ms f" style="color:var(--red)">${del?'payments':'point_of_sale'}</span><span style="flex:1"><b>${del?'Tunai semasa terima (COD)':'Bayar di kaunter'}</b><br><span class="muted" style="font-size:12px">${del?`Sediakan ${money(total)} tunai untuk rider`:'Tunai atau QR semasa ambil pesanan'}</span></span><span class="ms f" style="color:var(--red)">check_circle</span></div>
+    ${S.payOnline?`<div style="display:grid;gap:10px" role="radiogroup" aria-label="Cara bayaran">
+      <button class="payc press ${S.payMethod==='online'?'':'off'}" data-pay="online" role="radio" aria-checked="${S.payMethod==='online'}"><span class="ms f" style="color:var(--red)">qr_code_2</span><span style="flex:1;text-align:left"><b>Bayar online sekarang</b><br><span class="muted" style="font-size:12px">DuitNow QR, e-wallet atau FPX (online banking)</span></span><span class="ms ${S.payMethod==='online'?'f':''}" style="color:var(--red)">${S.payMethod==='online'?'check_circle':'radio_button_unchecked'}</span></button>
+      <button class="payc press ${S.payMethod==='online'?'off':''}" data-pay="cash" role="radio" aria-checked="${S.payMethod!=='online'}"><span class="ms f" style="color:var(--red)">${del?'payments':'point_of_sale'}</span><span style="flex:1;text-align:left"><b>${del?'Tunai semasa terima (COD)':'Bayar di kaunter'}</b><br><span class="muted" style="font-size:12px">${del?`Sediakan ${money(total)} tunai untuk rider`:'Tunai atau QR semasa ambil pesanan'}</span></span><span class="ms ${S.payMethod!=='online'?'f':''}" style="color:var(--red)">${S.payMethod!=='online'?'check_circle':'radio_button_unchecked'}</span></button>
+    </div>`
+    :`<div class="payc"><span class="ms f" style="color:var(--red)">${del?'payments':'point_of_sale'}</span><span style="flex:1"><b>${del?'Tunai semasa terima (COD)':'Bayar di kaunter'}</b><br><span class="muted" style="font-size:12px">${del?`Sediakan ${money(total)} tunai untuk rider`:'Tunai atau QR semasa ambil pesanan'}</span></span><span class="ms f" style="color:var(--red)">check_circle</span></div>`}
 
     <span class="lbl">Ringkasan</span>
     <div class="box box-p" style="margin:0 0 12px">
@@ -1013,9 +1026,10 @@ function rCheckout(){
     ${minO&&sub<minO?`<div class="notice warn"><span class="ms s">info</span><div>Minimum order ${money(minO)}. Tambah ${money(minO-sub)} lagi.</div></div>`:''}
   </div>`;
   const blocked=os==='closed'||!o||(minO&&sub<minO)||(!del&&!asap&&!sl.length)||delClosed||far;
-  ab.innerHTML=`<div class="tot"><small>Jumlah</small><b>${money(total)}</b></div><button class="btn-r press" id="place" ${blocked||S.placing?'disabled':''}>${S.placing?'<span class="spin"></span> Menghantar…':pinReq?'<span class="ms s">my_location</span> Pin lokasi dahulu':'Hantar pesanan'}</button>`;
+  ab.innerHTML=`<div class="tot"><small>Jumlah</small><b>${money(total)}</b></div><button class="btn-r press" id="place" ${blocked||S.placing?'disabled':''}>${S.placing?'<span class="spin"></span> Menghantar…':pinReq?'<span class="ms s">my_location</span> Pin lokasi dahulu':S.payOnline&&S.payMethod==='online'?'<span class="ms s">qr_code_2</span> Teruskan ke bayaran':'Hantar pesanan'}</button>`;
   ab.querySelector('#place').onclick=()=>pinReq&&!S.placing?(document.getElementById('pinB')?.scrollIntoView({behavior:'smooth',block:'center'}),pin()):place();
   el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{save();setMode(b.dataset.m)});
+  el.querySelectorAll('[data-pay]').forEach(b=>b.onclick=()=>{save();S.payMethod=b.dataset.pay;store.set('ay_pay',S.payMethod);vib(5);rCheckout()});
   el.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{save();S.pickupAt=b.dataset.w==='asap'?'asap':(sl[0]??'asap');vib(5);rCheckout()});
   el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{save();S.pickupAt=Number(b.dataset.s);vib(5);rCheckout()});
   $('#pinB')&&($('#pinB').onclick=pin);
@@ -1048,7 +1062,7 @@ async function place(){
   if(!del&&S.pickupAt!=='asap'&&!slots().includes(Number(S.pickupAt))){S.pickupAt='asap';rCheckout();return toast('Masa dipilih sudah lepas. Sila pilih semula.')}
   if(del&&needPin()){rCheckout();document.getElementById('pinB')?.scrollIntoView({behavior:'smooth',block:'center'});toast('Sila pin lokasi anda untuk kira yuran penghantaran.');return pin()}
   if(del&&outOfZone()){rCheckout();return dialog({title:'Di luar kawasan delivery',body:`Lokasi anda ±${distKm()} km dari outlet (maksimum ${delCfg().maxKm} km). Sila pilih Pickup atau outlet lain.`})}
-  const nAct=S.orders.filter(active).length;
+  const nAct=S.orders.filter(o=>active(o)&&!awaiting(o)).length;
   if(nAct>=MAX_ACTIVE){const ok2=await dialog({title:'Anda ada pesanan aktif',body:`Anda sudah ada ${nAct} pesanan yang sedang berjalan. Sila tunggu pesanan selesai atau hubungi outlet untuk order tambahan.`,ok:'Lihat pesanan',cancel:'Tutup'});if(ok2)go('orders');return}
   if(!navigator.onLine)return dialog({title:'Tiada sambungan internet',body:'Sila sambung ke internet dan cuba lagi. Troli anda masih disimpan.'});
   const na=S.cart.filter(l=>!lineOk(l));
@@ -1057,25 +1071,43 @@ async function place(){
   if(!S.fb)return dialog({title:'Tiada sambungan',body:'App tidak dapat sambung ke server. Semak internet anda dan cuba lagi.'});
   const o=OUTLETS[S.outlet],sub=subtotal(),f=fee(),total=Math.round((sub+f)*100)/100;
   const when=S.pickupAt==='asap'?`Sekarang (~${prepMin()} min)`:t12(Number(S.pickupAt));
+  const online=S.payOnline&&S.payMethod==='online';
+  if(online&&total<1)return dialog({title:'Jumlah terlalu kecil',body:'Bayaran online memerlukan jumlah sekurang-kurangnya RM1.00. Sila pilih bayaran tunai.'});
   const ok=await dialog({title:'Sahkan pesanan',body:`<div style="display:grid;gap:8px;color:var(--ink)">
     <div><b>${del?'Delivery COD':'Pickup'}</b> · ${esc(o.short)}</div>
     <div>${del?`${esc(P.address.slice(0,70))}${distKm()!==null&&zoneOn()?` <span class="muted">(±${distKm()} km)</span>`:''}`:`Waktu pickup: <b>${esc(when)}</b>`}</div>
     <div>${count()} item · <b style="color:var(--red)">${money(total)}</b></div>
-    <div>${del?'Bayar tunai kepada rider':'Bayar di kaunter'}</div></div>`,ok:'Hantar',cancel:'Semak'});
+    <div>${online?'Bayar online (DuitNow QR / e-wallet / FPX) selepas ini':del?'Bayar tunai kepada rider':'Bayar di kaunter'}</div></div>`,ok:online?'Teruskan':'Hantar',cancel:'Semak'});
   if(!ok)return;
   S.placing=true;rCheckout();
   const phone=normPhone(P.phone);
   const order={id:'AY'+Date.now().toString().slice(-5)+String(Math.floor(Math.random()*100)).padStart(2,'0'),created:new Date().toISOString(),name:P.name,phone,mode:S.mode,orderType:S.mode,outlet:S.outlet,outletId:S.outlet,
     items:S.cart.map(l=>({id:l.id,name:l.name,variant:l.variant||null,price:l.price,qty:l.qty,extras:l.extras,extrasList:l.extrasList||[],note:l.note||'',category:l.category||'',imageUrl:l.imageUrl||''})),
-    itemCount:count(),subtotal:Math.round(sub*100)/100,deliveryFee:f,total,status:'new',orderStatus:'new',etaMinutes:num(setting().defaultEta),
+    itemCount:count(),subtotal:Math.round(sub*100)/100,deliveryFee:f,total,status:online?'awaiting_payment':'new',orderStatus:online?'awaiting_payment':'new',etaMinutes:num(setting().defaultEta),
     pickupTime:!del&&S.pickupAt!=='asap'?hhmm(Number(S.pickupAt)):null,orderNote:S.orderNote.trim(),
-    paymentMethod:del?'cod':'counter',paymentStatus:'unpaid',deliveryAddress:del?P.address:null,deliveryNote:del?(P.addressNote||''):null,
+    paymentMethod:online?'online':del?'cod':'counter',paymentStatus:'unpaid',deliveryAddress:del?P.address:null,deliveryNote:del?(P.addressNote||''):null,
     deliveryContact:del?phone:null,deliveryLocation:del&&S.location?{lat:S.location.lat,lng:S.location.lng}:null,
     deliveryDistanceKm:del&&zoneOn()?distKm():null,shortNo:null,source:'web-v16'};
   try{const r=await S.fb.createOrder(order);order.firestoreId=r.id}
   catch(err){console.error(err);S.placing=false;rCheckout();return dialog({title:'Pesanan gagal dihantar',body:'Semak sambungan internet anda dan cuba lagi. Troli anda masih disimpan.'})}
   S.placing=false;S.orders=[order,...S.orders.filter(x=>x.firestoreId!==order.firestoreId)];store.set('ay_orders',S.orders.slice(0,30));
-  S.cart=[];S.orderNote='';S.pickupAt='asap';persist();vib([30,60,30]);success(order);
+  S.cart=[];S.orderNote='';S.pickupAt='asap';persist();vib([30,60,30]);
+  if(online)return startPayment(order.firestoreId);
+  success(order);
+}
+/* Bayaran online: minta URL bil dari server, kemudian pergi ke Billplz */
+async function startPayment(orderId){
+  const ov=$('#payWait');ov.classList.add('show');
+  try{
+    const r=await fetch(PAY_API+'/create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderId})});
+    const d=await r.json().catch(()=>({}));
+    if(d.paid){ov.classList.remove('show');toast('Pesanan ini sudah dibayar.');go('track/'+orderId,{replace:true});return}
+    if(!r.ok||!d.url)throw new Error(d.error||'Gagal');
+    location.href=d.url;
+  }catch(e){
+    ov.classList.remove('show');go('track/'+orderId,{replace:true});
+    dialog({title:'Halaman bayaran tidak dapat dibuka',body:esc(e.message&&e.message!=='Gagal'?e.message:'Sila cuba lagi sebentar.')+'<br><br>Pesanan anda disimpan. Tekan <b>Bayar sekarang</b> di halaman status untuk cuba lagi.'});
+  }
 }
 function success(o){
   const del=modeOf(o)==='delivery';
@@ -1094,7 +1126,7 @@ function success(o){
 }
 
 /* ---------- ORDERS ---------- */
-function chip(o){const s=o.status||'new',m=modeOf(o);const t=s==='ready'?(m==='pickup'?'SEDIA DIAMBIL':'SEDIA DIHANTAR'):({new:'DITERIMA',preparing:'DISEDIAKAN','on-the-way':'DALAM PERJALANAN',cancelled:'DIBATALKAN'}[s]||(FINAL.includes(s)?'SELESAI':s.toUpperCase()));return `<span class="chip ${esc(s)}">${t}</span>`}
+function chip(o){const s=o.status||'new',m=modeOf(o);const t=s==='ready'?(m==='pickup'?'SEDIA DIAMBIL':'SEDIA DIHANTAR'):({new:'DITERIMA',awaiting_payment:'MENUNGGU BAYARAN',preparing:'DISEDIAKAN','on-the-way':'DALAM PERJALANAN',cancelled:'DIBATALKAN'}[s]||(FINAL.includes(s)?'SELESAI':s.toUpperCase()));return `<span class="chip ${esc(s)}">${t}</span>`}
 function rOrders(){
   const el=$('#ordersBody');
   if(!S.orders.length){el.innerHTML=`<div class="empty"><div class="ic"><span class="ms">receipt_long</span></div><b style="font-size:16px">Belum ada pesanan</b><div class="muted" style="margin:4px 0 20px">Status pesanan anda akan dipaparkan di sini.</div><button class="btn-o" data-go="menu" style="max-width:220px;margin:auto">MULA ORDER</button></div>`;return}
@@ -1136,7 +1168,7 @@ function rTrack(){
       <div class="trk-top"><span class="trk-ico ${done||s==='ready'?'ok':''}"><span class="ms f" style="font-size:28px">${cp[2]}</span></span>
         <div style="flex:1"><b style="font-size:15px">${esc(cp[0])}</b><div class="muted" style="font-size:12.5px;line-height:18px;margin-top:2px">${can&&o.cancelReason?`Sebab: <b style="color:var(--ink)">${esc(o.cancelReason)}</b>. Hubungi outlet jika ada pertanyaan.`:esc(cp[1])}</div>
         ${!done&&!can?`<div style="margin-top:6px"><span class="live"><i></i>LIVE</span>${eta&&t&&!o.pickupTime?` <span class="muted" style="font-size:11.5px">· anggaran siap ${fmtTime(t+eta*60000)}</span>`:''}</div>`:''}</div></div>
-      ${can?'':`<div class="hstep">${fl.map((f,i)=>`<div class="s ${i<idx||done?'done':''} ${i===idx&&!done?'cur':''}"><span class="d">${i<idx||done?'<span class="ms">check</span>':''}</span>${f[1]}${i===0&&t?`<time>${fmtTime(t)}</time>`:''}</div>`).join('')}</div>`}
+      ${can||awaiting(o)?'':`<div class="hstep">${fl.map((f,i)=>`<div class="s ${i<idx||done?'done':''} ${i===idx&&!done?'cur':''}"><span class="d">${i<idx||done?'<span class="ms">check</span>':''}</span>${f[1]}${i===0&&t?`<time>${fmtTime(t)}</time>`:''}</div>`).join('')}</div>`}
     </div>
     <div class="box box-p">
       <div class="row"><span class="muted">No. Pesanan</span><b style="font-size:16px">${o.shortNo?'':'#'}${esc(ono(o))}</b></div>
@@ -1145,7 +1177,7 @@ function rTrack(){
       <div class="row"><span class="muted">Jenis Pesanan</span><span>${m==='delivery'?'Delivery (COD)':'Pickup'}</span></div>
       <div class="row"><span class="muted">Waktu</span><span>${esc(when)}</span></div>
       ${m==='delivery'?`<div class="row" style="align-items:flex-start;gap:16px"><span class="muted">Alamat</span><span style="text-align:right">${esc(o.deliveryAddress||'')}</span></div>`:''}
-      <div class="row"><span class="muted">Bayaran</span><span>${o.paymentStatus==='paid'?'Sudah dibayar':m==='delivery'?'Tunai kepada rider':'Di kaunter'}</span></div>
+      <div class="row"><span class="muted">Bayaran</span><span style="${o.paymentStatus==='paid'?'color:var(--green);font-weight:700':''}">${esc(payLabel(o))}</span></div>
     </div>
     <div class="box box-p"><div class="sec-t">Item pesanan</div>
       ${(o.items||[]).map(i=>`<div class="row" style="align-items:flex-start"><span>${num(i.qty)||1}× ${esc(i.name)}${i.extrasList?.length?`<br><span class="muted" style="font-size:11.5px">+ ${esc(i.extrasList.join(', '))}</span>`:''}</span><span>${money((num(i.price)+num(i.extras))*(num(i.qty)||1))}</span></div>`).join('')}
@@ -1154,6 +1186,7 @@ function rTrack(){
       <div class="row tot"><span>Jumlah</span><span>${money(o.total)}</span></div>
     </div>
     <div style="padding:4px 14px 20px;display:grid;gap:10px">
+      ${awaiting(o)&&o.paymentStatus!=='paid'?`<button class="btn-r full press" id="trPay"><span class="ms s">qr_code_2</span>BAYAR SEKARANG · ${money(o.total)}</button><div class="muted" style="font-size:12px;text-align:center;line-height:17px">Pesanan akan dihantar ke dapur selepas bayaran berjaya. Jika anda sudah bayar, status akan dikemas kini sendiri dalam beberapa saat.</div>`:''}
       ${oi?.phone&&!done?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><a class="btn-g press" href="tel:+${esc(oi.phone)}"><span class="ms s">call</span>Telefon</a><a class="btn-g press" target="_blank" rel="noopener" href="${esc(wa(oi.phone,`Hai Ayenas, saya nak tanya tentang pesanan ${ono(o)}.\n\n${receipt(o)}`))}"><span class="ms s">chat</span>WhatsApp</a></div>`:''}
       <button class="btn-g press" id="trShare"><span class="ms s">receipt_long</span>Simpan / kongsi resit</button>
       ${m==='pickup'&&oi&&!done?`<a class="btn-g press" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('Ayenas '+oi.address)}"><span class="ms s">directions</span>Arah ke outlet</a>`:''}
@@ -1161,11 +1194,12 @@ function rTrack(){
     </div>`;
   $('#trRe')&&($('#trRe').onclick=()=>reorder(o.firestoreId));
   $('#trShare').onclick=()=>shareReceipt(o);
+  $('#trPay')&&($('#trPay').onclick=()=>startPayment(o.firestoreId));
 }
 
 /* ---------- PROFILE ---------- */
 function rProfile(){
-  const P=S.profile,ok=S.orders.filter(o=>o.status!=='cancelled'),spend=ok.reduce((s,o)=>s+num(o.total),0),oi=outletInfo(S.outlet),today=new Date().getDay();
+  const P=S.profile,ok=S.orders.filter(o=>o.status!=='cancelled'&&!awaiting(o)),spend=ok.reduce((s,o)=>s+num(o.total),0),oi=outletInfo(S.outlet),today=new Date().getDay();
   $('#profileBody').innerHTML=`
     <div class="idcard"><div class="av">${esc((P.name||'A').trim().charAt(0).toUpperCase())}</div>
       <div style="flex:1;min-width:0"><div style="font-size:11px;opacity:.6;letter-spacing:.6px">PELANGGAN AYENAS</div><b class="ell" style="display:block;font-size:17px">${esc(P.name||'Tetamu')}</b><div style="font-size:12px;opacity:.8">${P.phone?esc(normPhone(P.phone)):'Tambah no. telefon di bawah'}</div></div>
@@ -1229,7 +1263,7 @@ const inApp=/FBAN|FBAV|Instagram|Line\/|TikTok|Snapchat|; wv\)/i.test(navigator.
 function loginErr(msg){const e=$('#loginErr');e.innerHTML=msg;e.classList.toggle('show',!!msg)}
 function showLogin(){
   $('#gate').classList.remove('show');$('#login').classList.add('show');
-  if(inApp)loginErr('Anda membuka app dalam browser aplikasi lain. Log masuk Google mungkin disekat — sila buka <b>ayenas.vercel.app</b> dalam <b>Chrome</b> atau <b>Safari</b>.');
+  if(inApp)loginErr('Anda membuka app dalam browser aplikasi lain. Log masuk Google mungkin disekat — sila buka <b>'+location.host+'</b> dalam <b>Chrome</b> atau <b>Safari</b>.');
 }
 function afterLogin(){
   $('#login').classList.remove('show');
@@ -1260,8 +1294,14 @@ $('#guestLogin').onclick=async()=>{
   finally{b.disabled=false;b.textContent='Teruskan sebagai tetamu'}
 };
 
+/* ---------- Kembali dari Billplz ---------- */
+{const q=new URLSearchParams(location.search),pv=q.get('pay');
+ if(pv){history.replaceState(null,'',location.pathname+location.hash);
+   setTimeout(()=>toast(pv==='ok'?'Pembayaran berjaya! Pesanan dihantar ke dapur.':'Pembayaran belum selesai. Anda boleh cuba lagi.'),900);}}
+
 /* ================= BOOT ================= */
 const hideSplash=()=>$('#splash').classList.add('hide');
+fetch(PAY_API+'/config',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{S.payOnline=!!c?.enabled;if(S.view==='checkout')rCheckout()}).catch(()=>{});
 go(location.hash.replace(/^#\//,'')||'home',{replace:true});
 // Splash kekal sehingga status log masuk diketahui (maks 6 saat)
 setTimeout(()=>{if(!S.authReady){hideSplash();showLogin()}},6000);

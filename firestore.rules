@@ -10,9 +10,10 @@ service cloud.firestore {
     // Order baru dari customer: mesti status 'new', belum bayar, outlet & jenis sah, saiz munasabah.
     function validNewOrder(d){
       return d.customerUid == request.auth.uid
-        && d.status == 'new'
         && d.paymentStatus == 'unpaid'
-        && d.paymentMethod in ['counter','cod']
+        // Tunai/kaunter terus ke dapur; bayaran online menunggu pengesahan server (Billplz)
+        && ((d.status == 'new' && d.paymentMethod in ['counter','cod'])
+            || (d.status == 'awaiting_payment' && d.paymentMethod == 'online'))
         && d.outletId in ['tanah-merah','lembah-sireh']
         && d.orderType in ['pickup','delivery']
         && d.items is list && d.items.size() > 0 && d.items.size() <= 50
