@@ -31,7 +31,7 @@ C. Vercel > projek ayenas > Settings > Environment Variables (Production & Previ
    BILLPLZ_X_SIGNATURE        = X Signature Key
    BILLPLZ_SANDBOX            = true        (tukar ke false bila guna akaun Billplz sebenar)
    FIREBASE_SERVICE_ACCOUNT   = keseluruhan isi fail JSON service account
-   APP_URL                    = https://ayenas.vercel.app
+   APP_URL                    = https://ayenas.my
    Kemudian: Deployments > Redeploy (supaya pembolehubah baru digunakan)
 
 D. Firebase > Firestore > Rules: publish firestore.rules terbaru

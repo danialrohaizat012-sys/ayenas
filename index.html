@@ -9,7 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Ayenas Ayam Bakar — Order Online">
 <meta property="og:description" content="Order ayam bakar Ayenas untuk Pickup atau Delivery (COD) di Tanah Merah & Lembah Sireh.">
-<meta property="og:image" content="https://ayenas.vercel.app/korean.jpg">
+<meta property="og:image" content="https://ayenas.my/korean.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -1263,7 +1263,7 @@ const inApp=/FBAN|FBAV|Instagram|Line\/|TikTok|Snapchat|; wv\)/i.test(navigator.
 function loginErr(msg){const e=$('#loginErr');e.innerHTML=msg;e.classList.toggle('show',!!msg)}
 function showLogin(){
   $('#gate').classList.remove('show');$('#login').classList.add('show');
-  if(inApp)loginErr('Anda membuka app dalam browser aplikasi lain. Log masuk Google mungkin disekat — sila buka <b>ayenas.vercel.app</b> dalam <b>Chrome</b> atau <b>Safari</b>.');
+  if(inApp)loginErr('Anda membuka app dalam browser aplikasi lain. Log masuk Google mungkin disekat — sila buka <b>'+location.host+'</b> dalam <b>Chrome</b> atau <b>Safari</b>.');
 }
 function afterLogin(){
   $('#login').classList.remove('show');
