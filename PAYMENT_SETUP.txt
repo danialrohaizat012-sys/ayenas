@@ -1,19 +1,47 @@
-AYENAS V6 — BILLPLZ PAYMENT READY
+AYENAS — BAYARAN ONLINE (BILLPLZ) · v24
 
-1. Create Billplz SANDBOX account.
-2. Create one Collection.
-3. Get Secret Key, Collection ID, X Signature Key.
+Customer boleh pilih "Bayar online sekarang" (DuitNow QR / e-wallet / FPX) atau tunai/kaunter.
+Pesanan online disimpan sebagai "menunggu bayaran" dan HANYA masuk ke crew selepas Billplz
+mengesahkan bayaran. Server (folder api/ dalam repo ini) berjalan di Vercel.
 
-Cloudflare Worker:
-- Create Worker + KV namespace bound as PAYMENTS.
-- Edit wrangler.toml ALLOWED_ORIGIN + KV namespace id.
-- Set secrets:
-  npx wrangler secret put BILLPLZ_SECRET_KEY
-  npx wrangler secret put BILLPLZ_COLLECTION_ID
-  npx wrangler secret put BILLPLZ_X_SIGNATURE_KEY
-- Deploy:
-  npx wrangler deploy
-- Copy workers.dev URL.
-- Replace PAYMENT_API_BASE in index.html with that URL.
+Aliran
+  1. Customer hantar pesanan (status awaiting_payment, paymentMethod online)
+  2. App panggil /api/pay/create -> server baca jumlah dari Firestore, cipta bil Billplz
+  3. Customer bayar di Billplz
+  4. Billplz -> /api/pay/callback (tandatangan X-Signature disahkan, bil disemak semula terus dengan Billplz)
+     -> order: paymentStatus=paid, status=new  -> crew dapat bunyi order baru
+  5. Customer kembali melalui /api/pay/return -> halaman status pesanan
 
-Do NOT put Billplz Secret Key inside index.html/GitHub.
+LANGKAH SETUP (SANDBOX)
+A. Billplz sandbox
+   1. Daftar di https://www.billplz-sandbox.com
+   2. Settings > Keys & Integration: salin "API Secret Key" dan "X Signature Key"
+      (aktifkan X Signature jika belum)
+   3. Billing > Create Collection (cth "Ayenas Online"): salin Collection ID
+   4. Aktifkan kaedah bayaran yang diperlukan (FPX, DuitNow QR, e-wallet) jika ada pilihan
+
+B. Firebase service account (supaya server boleh kemas kini status bayaran)
+   1. Firebase Console > Project settings (ikon gear) > Service accounts
+   2. Generate new private key -> fail JSON dimuat turun
+   3. JANGAN kongsi atau commit fail ini
+
+C. Vercel > projek ayenas > Settings > Environment Variables (Production & Preview)
+   BILLPLZ_API_KEY            = API Secret Key (sandbox)
+   BILLPLZ_COLLECTION_ID      = Collection ID
+   BILLPLZ_X_SIGNATURE        = X Signature Key
+   BILLPLZ_SANDBOX            = true        (tukar ke false bila guna akaun Billplz sebenar)
+   FIREBASE_SERVICE_ACCOUNT   = keseluruhan isi fail JSON service account
+   APP_URL                    = https://ayenas.vercel.app
+   Kemudian: Deployments > Redeploy (supaya pembolehubah baru digunakan)
+
+D. Firebase > Firestore > Rules: publish firestore.rules terbaru
+   (membenarkan status awaiting_payment untuk bayaran online sahaja)
+
+E. Uji
+   - Buka app, buat pesanan, pilih "Bayar online sekarang"
+   - Di Billplz sandbox pilih bank ujian dan "Success" -> kembali ke app -> status "Sudah dibayar"
+   - Crew nampak pesanan dengan "SUDAH DIBAYAR ONLINE"
+   - Cuba juga "Fail/Cancel" -> pesanan kekal "Menunggu bayaran" dan tidak sampai ke crew
+
+Pilihan "Bayar online" hanya muncul bila semua pembolehubah di (C) sudah diset.
+Refund untuk pesanan dibayar yang dibatalkan dibuat secara manual di dashboard Billplz.

@@ -281,6 +281,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}
   <div class="card">
     <h3 id="cmT" style="margin:0 0 6px">Batalkan order <span id="cmNo"></span>?</h3>
     <small style="color:#746E68">Customer akan nampak sebab ini.</small>
+    <div class="notice" id="cmPaid" style="display:none;margin-top:8px;background:#fff0f0;color:#b32121">Pesanan ini <b>sudah dibayar online</b>. Selepas batal, buat refund secara manual di dashboard Billplz.</div>
     <div id="cmReasons" style="margin-top:8px">
       <label><input type="radio" name="cr" value="Menu habis / stok tidak cukup" checked>Menu habis / stok tidak cukup</label>
       <label><input type="radio" name="cr" value="Di luar kawasan delivery">Di luar kawasan delivery</label>
@@ -646,7 +647,8 @@ function listenOrders(){
     q=fsMod.query(fsMod.collection(db,'orders'),fsMod.where('outletId','==',profile.outletId));
   }
   unsubOrders=fsMod.onSnapshot(q,snap=>{
-    const incoming=snap.docs.map(d=>({firestoreId:d.id,...d.data()}));
+    // Pesanan "menunggu bayaran online" tidak dipaparkan sehingga dibayar
+    const incoming=snap.docs.map(d=>({firestoreId:d.id,...d.data()})).filter(o=>o.status!=='awaiting_payment');
     incoming.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
 
     if(ordersInitialized){
@@ -711,14 +713,15 @@ function orderCard(o){
     ${(o.orderType||o.mode)==='delivery'?`<div class="orderNote" style="margin-top:8px"><span class="ms">home</span>${o.deliveryDistanceKm?`<b>±${esc(o.deliveryDistanceKm)} km</b> • `:''}${esc(o.deliveryAddress||'-')}${o.deliveryNote?`<br><span class="ms">edit_note</span>${esc(o.deliveryNote)}`:''}${o.deliveryLocation?.lat?`<br><a href="https://maps.google.com/?q=${Number(o.deliveryLocation.lat)},${Number(o.deliveryLocation.lng)}" target="_blank" rel="noopener"><span class="ms">location_on</span>Buka Google Maps</a>`:''}</div>`:''}
     ${o.orderNote?`<div class="orderNote" style="margin-top:8px"><span class="ms">edit_note</span>${esc(o.orderNote)}</div>`:''}
     ${o.pickupTime?`<div class="orderNote" style="margin-top:8px;background:#fff7db"><span class="ms">alarm</span>AMBIL PUKUL ${esc(o.pickupTime)}</div>`:''}
-    <div style="margin-top:6px;font-size:12px;font-weight:800">${o.paymentMethod==='cod'?'<span class="ms">payments</span>COD — kutip '+money(o.total):o.paymentMethod==='counter'?'<span class="ms">point_of_sale</span>Bayar di kaunter':''}${o.phone?` • <a href="tel:${esc(o.phone)}"><span class="ms">call</span>Call</a>`:''}</div>
+    <div style="margin-top:6px;font-size:12px;font-weight:800">${o.paymentMethod==='online'?(o.paymentStatus==='paid'?'<span class="ms">verified</span>DIBAYAR ONLINE — jangan kutip':'<span class="ms">schedule</span>Online — belum dibayar'):o.paymentMethod==='cod'?'<span class="ms">payments</span>COD — kutip '+money(o.total):o.paymentMethod==='counter'?'<span class="ms">point_of_sale</span>Bayar di kaunter':''}${o.phone?` • <a href="tel:${esc(o.phone)}"><span class="ms">call</span>Call</a>`:''}</div>
     ${['new','preparing'].includes(o.status||'new')?`<div class="etaBtns">
       <button onclick="window.setOrderEta('${o.firestoreId}',15)">15m</button>
       <button onclick="window.setOrderEta('${o.firestoreId}',30)">30m</button>
       <button onclick="window.setOrderEta('${o.firestoreId}',45)">45m</button>
     </div>`:''}
     ${o.paymentMethod==='whatsapp'&&o.paymentStatus!=='paid'?`<button class="confirmPay" onclick="window.confirmPayment('${o.firestoreId}')"><span class="ms">check</span>Confirm Payment</button>`:''}
-    ${o.paymentStatus==='paid'?`<div class="payStatus paid"><span class="ms">verified</span>PAYMENT CONFIRMED</div>`:''}
+    ${o.paymentStatus==='paid'?`<div class="payStatus paid" style="margin-top:8px;padding:8px;border-radius:9px;background:#e7f6eb;color:#14702f;font-weight:900;font-size:12px"><span class="ms">verified</span>SUDAH DIBAYAR${o.paymentMethod==='online'?' ONLINE':''}${o.paidAmount?` • ${money(o.paidAmount)}`:''}</div>`:''}
+    ${o.paymentNote?`<div class="orderNote" style="background:#fff0f0;color:#b32121;margin-top:8px"><span class="ms">block</span>${esc(o.paymentNote)}</div>`:''}
     ${next?`<button class="action ${next[1]==='ready'?'ready':''}" onclick="window.updateStatus('${o.firestoreId}','${next[1]}')">${next[0]}</button>`:''}
     ${['new','preparing'].includes(o.status||'new')?`<button class="cancelBtn" onclick="window.cancelOrder('${o.firestoreId}','${esc(orderNo)}')"><span class="ms">close</span>BATALKAN ORDER</button>`:''}
     ${o.status==='cancelled'?`<div class="orderNote" style="background:#fff0f0;color:#b32121;margin-top:8px"><span class="ms">close</span>DIBATALKAN${o.cancelReason?` — ${esc(o.cancelReason)}`:''}</div>`:''}
@@ -742,6 +745,7 @@ function renderOrders(){
 }
 window.cancelOrder=(id,no)=>{
   const m=$('cancelModal'); $('cmNo').textContent=no; $('cmOther').value='';
+  const od=orders.find(x=>x.firestoreId===id); $('cmPaid').style.display=od&&od.paymentStatus==='paid'&&od.paymentMethod==='online'?'block':'none';
   m.querySelector('input[value="Menu habis / stok tidak cukup"]').checked=true; m.classList.add('show');
   $('cmBack').onclick=()=>m.classList.remove('show');
   m.onclick=e=>{if(e.target===m)m.classList.remove('show')};
