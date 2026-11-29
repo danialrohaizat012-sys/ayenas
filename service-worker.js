@@ -1,7 +1,7 @@
 // Ayenas v12 — network-first untuk HTML & data, cache-first untuk gambar/ikon.
-const CACHE='ayenas-v24';
+const CACHE='ayenas-v25';
 const STATIC=['./','./index.html','./crew.html','./manifest.webmanifest','./food-icons.js','./icon-192.png','./icon-512.png',
-  './korean.jpg','./nasi.jpg','./ramen.jpg','./pasta.jpg','./mandy.jpg','./superbox.jpg','./chickenchop.jpg','./snacks.jpg','./drinks.jpg'];
+  './korean.webp','./nasi.webp','./ramen.webp','./pasta.webp','./mandy.webp','./superbox.webp','./chickenchop.webp','./snacks.webp','./drinks.webp'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(STATIC)).catch(()=>{}))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{

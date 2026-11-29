@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /crew.html
+Disallow: /api/
+
+Sitemap: https://www.ayenas.my/sitemap.xml

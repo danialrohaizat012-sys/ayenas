@@ -4,19 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#E30613">
-<meta name="description" content="Order Ayenas Ayam Bakar — Pickup atau Delivery COD.">
+<meta name="description" content="Order Ayenas Ayam Bakar secara online — Pickup atau Delivery di Tanah Merah & Lembah Sireh, Kelantan.">
 <meta name="ayenas-build" content="v15">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Ayenas Ayam Bakar — Order Online">
 <meta property="og:description" content="Order ayam bakar Ayenas untuk Pickup atau Delivery (COD) di Tanah Merah & Lembah Sireh.">
-<meta property="og:image" content="https://ayenas.my/korean.jpg">
+<meta property="og:url" content="https://www.ayenas.my/">
+<meta property="og:site_name" content="Ayenas">
+<meta property="og:locale" content="ms_MY">
+<meta property="og:image" content="https://www.ayenas.my/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ayenas Ayam Bakar — order online, pickup dan delivery">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://www.ayenas.my/og-image.jpg">
+<link rel="canonical" href="https://www.ayenas.my/">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Ayenas">
-<title>Ayenas — Order</title>
+<title>Ayenas Ayam Bakar — Order Online</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -626,7 +634,9 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'RM'+Number(n||0).toFixed(2);
 const num=v=>Number.isFinite(Number(v))?Number(v):0;
-const imgSrc=p=>{const u=p?.imageUrl||p?.image||'nasi.jpg';return /^(data:image\/|https?:\/\/|[\w.\-\/]+\.(jpe?g|png|webp|gif)$)/i.test(u)?u:'nasi.jpg'};
+// Gambar menu tempatan dihantar dalam WebP (~50% lebih kecil); Firestore masih simpan nama .jpg
+const WEBP=/^(korean|nasi|ramen|pasta|mandy|superbox|chickenchop|snacks|drinks)\.jpg$/;
+const imgSrc=p=>{const u=p?.imageUrl||p?.image||'nasi.jpg';const ok=/^(data:image\/|https?:\/\/|[\w.\-\/]+\.(jpe?g|png|webp|gif)$)/i.test(u)?u:'nasi.jpg';return WEBP.test(ok)?ok.replace(/\.jpg$/,'.webp'):ok};
 const vib=ms=>{try{navigator.vibrate?.(ms)}catch{}};
 const setting=(id=S.outlet)=>S.settings[id]||{};
 const outletStatus=(id=S.outlet)=>{const s=setting(id);if(s.status==='closed'&&Number(s.closedUntil)>0&&Date.now()>=Number(s.closedUntil))return'open';return s.status||'open'};
