@@ -1,0 +1,29 @@
+AYENAS — NOTIFIKASI PESANAN & KOD PROMO · v18
+
+1) NOTIFIKASI "PESANAN SIAP"
+Customer tekan "Beritahu saya bila pesanan siap" (skrin Order diterima / halaman status).
+Bila crew tukar status (Preparing, Ready, On the way, Batal), server hantar notifikasi ke phone customer.
+
+Setup (sekali sahaja):
+  a. Firebase Console > Project settings (gear) > tab Cloud Messaging
+     > Web configuration > Web Push certificates > Generate key pair
+     Salin "Key pair" (kunci AWAM — bukan rahsia).
+  b. Vercel > ayenas > Settings > Environment Variables (Production), jenis Config:
+       FIREBASE_VAPID_KEY = kunci dari (a)
+     FIREBASE_SERVICE_ACCOUNT juga perlu (sama seperti untuk Billplz, jenis Secret).
+  c. Redeploy.
+  d. Jika notifikasi gagal: Google Cloud Console projek ayenas-1dcd9 >
+     APIs & Services > pastikan "Firebase Cloud Messaging API" Enabled.
+
+Nota:
+  - Android (Chrome) & komputer: terus berfungsi.
+  - iPhone: hanya selepas customer "Add to Home Screen" dan buka Ayenas dari ikon (iOS 16.4+).
+  - Sebelum (b) diset, butang notifikasi tidak dipaparkan.
+
+2) KOD PROMO
+Crew console > tab Promo (owner / admin / manager sahaja) > Promo baru.
+  - Peratus (dengan had maksimum) atau jumlah tetap RM
+  - Belanja minimum, had guna, tarikh mula/tamat, outlet, sekali seorang
+  - Hanya customer log masuk Google boleh guna kod (elak salah guna akaun tetamu)
+  - Semua syarat disemak oleh Firestore rules — WAJIB publish firestore.rules terbaru
+  - Pesanan bayar online yang tidak dibayar tetap dikira dalam "Digunakan"

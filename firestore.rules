@@ -5,7 +5,29 @@ service cloud.firestore {
     function userDoc(){ return get(/databases/$(database)/documents/users/$(request.auth.uid)); }
     function isStaff(){ return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && userDoc().data.active == true && userDoc().data.role in ['owner','admin','manager','crew']; }
     function isOwner(){ return isStaff() && userDoc().data.role == 'owner'; }
+    function isManager(){ return isStaff() && userDoc().data.role in ['owner','admin','manager']; }
     function sameOutlet(data){ return isOwner() || userDoc().data.outletId == 'all' || data.outletId == userDoc().data.outletId; }
+
+    // Kod promo: semua syarat disemak di sini, bukan hanya di app.
+    // Hanya akaun Google; kiraan 'used' mesti naik 1 dalam batch yang sama; sekali seorang jika ditetapkan.
+    function validPromo(d){
+      let ref = /databases/$(database)/documents/promos/$(d.promoCode);
+      let p = get(ref).data;
+      let pct = d.subtotal * 1.0 * p.value / 100.0;
+      let cap = p.type == 'fixed' ? p.value
+        : (p.get('maxDiscount', 0) > 0 && p.get('maxDiscount', 0) < pct ? p.maxDiscount : pct);
+      let useRef = /databases/$(database)/documents/promoUses/$(d.promoCode + '_' + request.auth.uid);
+      return request.auth.token.firebase.sign_in_provider != 'anonymous'
+        && p.active == true
+        && d.discount is number && d.discount > 0 && d.discount <= cap + 0.01 && d.discount <= d.subtotal
+        && d.subtotal >= p.get('minSpend', 0)
+        && (p.get('outlets', []).size() == 0 || d.outletId in p.outlets)
+        && (p.get('startAt', null) == null || request.time >= p.startAt)
+        && (p.get('endAt', null) == null || request.time <= p.endAt)
+        && getAfter(ref).data.get('used', 0) == p.get('used', 0) + 1
+        && (p.get('oncePerCustomer', false) != true || (!exists(useRef) && existsAfter(useRef)))
+        && math.abs(d.total - (d.subtotal + d.get('deliveryFee', 0) - d.discount)) < 0.011;
+    }
 
     // Order baru dari customer: mesti status 'new', belum bayar, outlet & jenis sah, saiz munasabah.
     function validNewOrder(d){
@@ -20,7 +42,8 @@ service cloud.firestore {
         && d.total is number && d.total > 0 && d.total < 3000
         && d.name is string && d.name.size() > 0 && d.name.size() <= 80
         && d.phone is string && d.phone.size() >= 9 && d.phone.size() <= 16
-        && (d.orderType == 'pickup' || (d.deliveryAddress is string && d.deliveryAddress.size() >= 5 && d.deliveryAddress.size() <= 400));
+        && (d.orderType == 'pickup' || (d.deliveryAddress is string && d.deliveryAddress.size() >= 5 && d.deliveryAddress.size() <= 400))
+        && (d.get('promoCode', null) == null ? d.get('discount', 0) == 0 : (d.promoCode is string && validPromo(d)));
     }
 
     match /users/{uid} {
@@ -45,6 +68,31 @@ service cloud.firestore {
         (isStaff() && sameOutlet(resource.data))
       );
       allow update: if isStaff() && sameOutlet(resource.data);
+      allow delete: if isOwner();
+    }
+    // Kod promo (ID dokumen = kod, huruf besar). Sesiapa boleh semak satu kod; hanya staff boleh senaraikan.
+    match /promos/{code} {
+      allow get: if true;
+      allow list: if isStaff();
+      allow create, delete: if isManager();
+      allow update: if isManager() || (
+        signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['used', 'lastOrderId'])
+        && request.resource.data.used == resource.data.get('used', 0) + 1
+        && resource.data.active == true
+        && (resource.data.get('maxUses', 0) == 0 || resource.data.get('used', 0) < resource.data.maxUses)
+        // Kiraan hanya boleh naik bersama pesanan baru milik pengguna ini yang guna kod ini
+        && !exists(/databases/$(database)/documents/orders/$(request.resource.data.lastOrderId))
+        && getAfter(/databases/$(database)/documents/orders/$(request.resource.data.lastOrderId)).data.promoCode == code
+        && getAfter(/databases/$(database)/documents/orders/$(request.resource.data.lastOrderId)).data.customerUid == request.auth.uid);
+    }
+    // Rekod "sudah guna" untuk promo sekali seorang. ID = KOD_uid
+    match /promoUses/{id} {
+      allow get: if signedIn() && id.matches('.*_' + request.auth.uid);
+      allow list: if isStaff();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+        && id == request.resource.data.code + '_' + request.auth.uid
+        && getAfter(/databases/$(database)/documents/orders/$(request.resource.data.orderId)).data.promoCode == request.resource.data.code;
       allow delete: if isOwner();
     }
     // Kaunter nombor order harian (T-001, L-001...). Hanya boleh naik 1 setiap kali.
